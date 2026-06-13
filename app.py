@@ -69,24 +69,6 @@ def create_admin():
 
     return "Admin Created Successfully"
 
-    existing_admin = User.query.filter_by(email='admin@gmail.com').first()
-
-    if existing_admin:
-        return None
-
-    admin = User(
-        username='Admin',
-        email='admin@gmail.com',
-        password='admin@123',
-        role='admin',
-        course='None'
-    )
-
-    db.session.add(admin)
-    db.session.commit()
-
-    return render_template('index.html')
-
 def check_role(*allowed_roles):
     if 'user_id' not in session:
         return redirect('/login')
