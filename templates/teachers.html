@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Teacher Directory</h1>
+    <p>Manage faculty enrollment profiles and backend system access routing.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div class="stat-info">
+            <h3>Active Faculty</h3>
+            <p class="stat-number">{{ teachers|length if teachers else 0 }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h2>Teacher Records Matrix</h2>
+        <button class="btn-add" id="openModalBtn"><i class="fas fa-plus"></i> Add Teacher</button>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No / ID</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Join Date</th>
+                    {% if session.get('role') == 'admin' %}
+                    <th>Password</th>
+                    {% endif %}
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if teachers == None or teachers|length == 0 %}
+                <tr>
+                    <td colspan="{% if session.get('role') == 'admin' %}6{% else %}5{% endif %}">No teachers found.</td>
+                </tr>
+                {% else %}
+                {% for teacher in teachers %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ teacher.username }}</td>
+                    <td>{{ teacher.email }}</td>
+                    <td>{{ teacher.date_created }}</td>
+                    {% if session.get('role') == 'admin' %}
+                    <td>{{ teacher.password }}</td>
+                    {% endif %}
+                    <td>
+                        <button class="action-btn edit-btn open-update-btn" 
+                                title="Edit Teacher Profile"
+                                data-id="{{ teacher.id }}"
+                                data-username="{{ teacher.username }}"
+                                data-email="{{ teacher.email }}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form action="/delete_teacher/{{ teacher.id }}" method="POST" style="display: inline;">
+                            <button type="submit" class="action-btn delete-btn" title="Delete Teacher Record">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="teacherModal" class="form-modal-overlay">
+    <div class="form-modal-card">
+        <div class="form-modal-header">
+            <h3><i class="fas fa-user-plus text-highlight"></i> Add New Teacher</h3>
+            <button id="closeModalBtn" class="form-modal-close-btn">&times;</button>
+        </div>
+
+        <form class="auth-form" action="/add_teacher" method="POST">
+            <div class="form-group">
+                <label for="teacher_name">Full Name</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" id="teacher_name" placeholder="eg.nakul panchal" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="teacher_email">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" id="teacher_email" placeholder="nakul@gmail.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="teacher_password">Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" id="teacher_password" placeholder="Enter password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 1rem;">Save Record to Database</button>
+        </form>
+    </div>
+</div>
+
+<div id="updateTeacherModal" class="form-modal-overlay">
+    <div class="form-modal-card">
+        <div class="form-modal-header">
+            <h3><i class="fas fa-user-edit text-highlight"></i> Update Teacher</h3>
+            <button id="closeUpdateModalBtn" class="form-modal-close-btn">&times;</button>
+        </div>
+
+        <form class="auth-form" id="updateTeacherForm" action="/update_teacher/" method="POST">
+            <div class="form-group">
+                <label for="update_teacher_name">Full Name</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" id="update_teacher_name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_teacher_email">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" id="update_teacher_email" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_teacher_password">Password (Leave blank to keep unchanged)</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" id="update_teacher_password" placeholder="Enter new password to modify">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 1rem;">Update Record</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const addModal = document.getElementById('teacherModal');
+    const openAddBtn = document.getElementById('openModalBtn');
+    const closeAddBtn = document.getElementById('closeModalBtn');
+
+    openAddBtn.addEventListener('click', () => {
+        addModal.classList.add('modal-visible');
+    });
+
+    closeAddBtn.addEventListener('click', () => {
+        addModal.classList.remove('modal-visible');
+    });
+
+    const updateModal = document.getElementById('updateTeacherModal');
+    const closeUpdateBtn = document.getElementById('closeUpdateModalBtn');
+    const updateForm = document.getElementById('updateTeacherForm');
+    
+    const updateNameInput = document.getElementById('update_teacher_name');
+    const updateEmailInput = document.getElementById('update_teacher_email');
+    const updatePasswordInput = document.getElementById('update_teacher_password');
+
+    document.querySelectorAll('.open-update-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const username = this.getAttribute('data-username');
+            const email = this.getAttribute('data-email');
+
+            updateNameInput.value = username;
+            updateEmailInput.value = email;
+            updatePasswordInput.value = ""; 
+
+            updateForm.action = '/update_teacher/' + id;
+            updateModal.classList.add('modal-visible');
+        });
+    });
+
+    closeUpdateBtn.addEventListener('click', () => {
+        updateModal.classList.remove('modal-visible');
+    });
+
+    window.addEventListener('click', (event) => {
+        if (event.target === addModal) {
+            addModal.classList.remove('modal-visible');
+        }
+        if (event.target === updateModal) {
+            updateModal.classList.remove('modal-visible');
+        }
+    });
+</script>
+{% endblock %}

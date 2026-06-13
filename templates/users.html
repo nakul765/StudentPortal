@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>System User Directory</h1>
+    <p>Manage globally registered system credentials, administrative role profiles, and operational security clearances.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users-cog"></i></div>
+        <div class="stat-info">
+            <h3>Total Platform Users</h3>
+            <p class="stat-number">{{ users|length if users else 0 }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h2>Global User Records Matrix</h2>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Password</th> <th>Account Authorization</th>
+                    <th>Created On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if users == None or users|length == 0 %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">No registered system users discovered in the database core.</td>
+                </tr>
+                {% else %}
+                {% for user in users %}
+                <tr>
+                    <td>#USR-{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.password }}</td> <td>
+                        {% if user.role == 'admin' %}
+                        <span class="status-badge" style="background-color: rgba(56, 189, 248, 0.1); color: var(--accent);">Admin</span>
+                        {% elif user.role == 'teacher' %}
+                        <span class="status-badge" style="background-color: rgba(52, 211, 153, 0.1); color: var(--success);">Teacher</span>
+                        {% else %}
+                        <span class="status-badge active-status">Student</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.date_created if user.date_created else 'N/A' }}</td>
+                    <td>
+                        <button class="action-btn edit-btn open-role-btn" 
+                                title="Modify User Authorization Level"
+                                data-id="{{ user.id }}"
+                                data-username="{{ user.username }}"
+                                data-role="{{ user.role }}">
+                            <i class="fas fa-user-shield"></i>
+                        </button>
+                        
+                        <form action="/delete_user/{{ user.id }}" method="POST" style="display: inline;">
+                            <button type="submit" class="action-btn delete-btn" title="Purge User Credentials"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="roleModal" class="form-modal-overlay">
+    <div class="form-modal-card">
+        <div class="form-modal-header">
+            <h3><i class="fas fa-user-shield text-highlight"></i> Alter Access Clearances</h3>
+            <button id="closeRoleModalBtn" class="form-modal-close-btn">&times;</button>
+        </div>
+
+        <form class="auth-form" id="updateRoleForm" action="" method="POST">
+            <div class="form-group">
+                <label>Target Account Holder</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="display_user_name" readonly 
+                           style="background-color: rgba(34, 49, 77, 0.3); border-color: var(--border-color); color: var(--text-secondary); cursor: not-allowed;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="user_role_select">Assign Authorization Clearance Role</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-shield-alt"></i>
+                    <select name="role" id="user_role_select" class="select-role" required>
+                        <option value="student">Student (Standard Privileges)</option>
+                        <option value="teacher">Teacher (Department Management clear)</option>
+                        <option value="admin">Admin (Full System Operations Root)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 1rem;">Commit Access Changes</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const roleModal = document.getElementById('roleModal');
+    const closeBtn = document.getElementById('closeRoleModalBtn');
+    const roleForm = document.getElementById('updateRoleForm');
+    
+    const displayUserInput = document.getElementById('display_user_name');
+    const roleSelect = document.getElementById('user_role_select');
+
+    document.querySelectorAll('.open-role-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const username = this.getAttribute('data-username');
+            const currentRole = this.getAttribute('data-role');
+
+            displayUserInput.value = username;
+            roleSelect.value = currentRole;
+
+            roleForm.action = '/update_user_role/' + id;
+            roleModal.classList.add('modal-visible');
+        });
+    });
+
+    closeBtn.addEventListener('click', () => {
+        roleModal.classList.remove('modal-visible');
+    });
+
+    window.addEventListener('click', (event) => {
+        if (event.target === roleModal) {
+            roleModal.classList.remove('modal-visible');
+        }
+    });
+</script>
+{% endblock %}

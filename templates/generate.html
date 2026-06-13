@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Platform Content Generator Matrix</h1>
+    <p>Administrative interface to dynamically inject new educational course profiles and institutional events directly into the database core.</p>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 2rem; align-items: start;">
+    
+    <div class="table-container" style="padding: 1.5rem; box-sizing: border-box; width: 100%;">
+        <div class="table-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.15rem;"><i class="fas fa-book-open text-highlight" style="margin-right: 0.5rem;"></i> Create New Course</h2>
+        </div>
+        
+        <form class="auth-form" action="/add_course" method="POST" enctype="multipart/form-data" style="width: 100%;">
+            <div class="form-group">
+                <label for="course_title">Course Title</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-heading"></i>
+                    <input type="text" name="title" id="course_title" placeholder="e.g., Prompt Engineering" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="course_category">Academic Classification</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-tags"></i>
+                    <select name="category" id="course_category" class="select-role" required>
+                        <option value="" disabled selected>Select category...</option>
+                        <option value="technical">Technical Development</option>
+                        <option value="creative">Creative Arts & Music</option>
+                        <option value="fitness">Martial Arts & Fitness</option>
+                        <option value="media">Media & Acting</option>
+                        <option value="sports">Athletics & Sports</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="course_duration">Program Timeline Duration</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-hourglass-half"></i>
+                    <input type="text" name="duration" id="course_duration" placeholder="e.g., 3 Months, Self-Paced" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="course_desc">Course Syllabus Description</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-align-left" style="top: 1rem; transform: none;"></i>
+                    <textarea name="description" id="course_desc" rows="4" placeholder="Draft a curriculum roadmap..." required
+                              style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); outline: none; transition: all 0.3s ease; resize: vertical; min-height: 100px; font-family: inherit; font-size: 0.95rem;"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 0.5rem;"><i class="fas fa-plus-circle"></i> Save Course to DB</button>
+        </form>
+    </div>
+
+    <div class="table-container" style="padding: 1.5rem; box-sizing: border-box; width: 100%;">
+        <div class="table-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.15rem;"><i class="fas fa-calendar-plus text-highlight" style="margin-right: 0.5rem;"></i> Schedule System Event</h2>
+        </div>
+        
+        <form class="auth-form" action="/add_event" method="POST" style="width: 100%;">
+            <div class="form-group">
+                <label for="event_title">Event Title / Celebration Name</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-check"></i>
+                    <input type="text" name="title" id="event_title" placeholder="e.g., Annual Sports Meet" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="event_category">Classification Category</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-tags"></i>
+                    <select name="category" id="event_category" class="select-role" required>
+                        <option value="" disabled selected>Select event category...</option>
+                        <option value="technical">Technical Development</option>
+                        <option value="sports">Athletics & Sports</option>
+                        <option value="cultural">Creative Arts & Music</option>
+                        <option value="academic">Academic Class Lectures</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="event_start_date">Event Start Date & Time</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-alt" style="z-index: 5;"></i>
+                    <input type="datetime-local" name="start_date" id="event_start_date" required style="padding-right: 1rem; cursor: pointer;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="event_end_date">Event End Date & Time</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-check" style="z-index: 5;"></i>
+                    <input type="datetime-local" name="end_date" id="event_end_date" required style="padding-right: 1rem; cursor: pointer;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="event_desc">Event Informational Briefing</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-info-circle" style="top: 1rem; transform: none;"></i>
+                    <textarea name="description" id="event_desc" rows="4" placeholder="Incorporate layouts, speaker profiles..." required
+                              style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); outline: none; transition: all 0.3s ease; resize: vertical; min-height: 100px; font-family: inherit; font-size: 0.95rem;"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 0.5rem; background-color: var(--success); color: #000;"><i class="fas fa-calendar-check"></i> Broadcast Event Record</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Students Directory</h1>
+    <p>Manage, monitor, and update student enrollment profiles.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+        <div class="stat-info">
+            <h3>Enrolled Students</h3>
+            <p class="stat-number">{{ students_count }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-courses"><i class="fas fa-laptop-code"></i></div>
+        <div class="stat-info">
+            <h3>BCA Students</h3>
+            <p class="stat-number">{{ bca if bca is defined else 0 }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-courses"><i class="fas fa-briefcase"></i></div>
+        <div class="stat-info">
+            <h3>BBA Students</h3>
+            <p class="stat-number">{{ bba if bba is defined else 0 }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-courses"><i class="fas fa-calculator"></i></div>
+        <div class="stat-info">
+            <h3>B.Com Students</h3>
+            <p class="stat-number">{{ bcom if bcom is defined else 0 }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-courses"><i class="fas fa-network-wired"></i></div>
+        <div class="stat-info">
+            <h3>B.Sc IT Students</h3>
+            <p class="stat-number">{{ bscit if bscit is defined else 0 }}</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-courses"><i class="fas fa-microchip"></i></div>
+        <div class="stat-info">
+            <h3>B.Tech Students</h3>
+            <p class="stat-number">{{ btech if btech is defined else 0 }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h2>Student Records Matrix</h2>
+        <button class="btn-add" id="openModalBtn"><i class="fas fa-plus"></i> Add Student</button>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No / ID</th>
+                    <th>Full Name</th>
+                    <th>Course Stream</th>
+                    <th>Email Address</th>
+                    <th>Join Date</th>
+                    {% if session.get('role') == 'admin' %}
+                    <th>Password</th>
+                    {% endif %}
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if students == None or students|length == 0 %}
+                <tr>
+                    <td colspan="{% if session.get('role') == 'admin' %}7{% else %}6{% endif %}">No students found.</td>
+                </tr>
+                {% else %}
+                {% for student in students %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ student.username }}</td>
+                    <td>{{ student.course|upper }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.date_created }}</td>
+                    {% if session.get('role') == 'admin' %}
+                    <td>{{ student.password }}</td>
+                    {% endif %}
+                    <td>
+                        <button class="action-btn edit-btn open-update-btn" title="Edit Student Profile"
+                            data-id="{{ student.id }}" data-username="{{ student.username }}"
+                            data-email="{{ student.email }}" data-course="{{ student.course }}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form action="/delete_student/{{ student.id }}" method="POST" style="display: inline;">
+                            <button type="submit" class="action-btn delete-btn" title="Delete Student Record">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="studentModal" class="form-modal-overlay">
+    <div class="form-modal-card">
+        <div class="form-modal-header">
+            <h3><i class="fas fa-user-plus text-highlight"></i> Add New Student</h3>
+            <button id="closeModalBtn" class="form-modal-close-btn">&times;</button>
+        </div>
+
+        <form class="auth-form" action="/add_student" method="POST">
+            <div class="form-group">
+                <label for="student_name">Full Name</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" id="student_name" placeholder="John Doe" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="student_email">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" id="student_email" placeholder="johndoe@university.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="student_password">Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" id="student_password" placeholder="Enter password" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="student_course">Course Stream Assignment</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-graduation-cap"></i>
+                    <select name="course" id="student_course" class="select-role" required>
+                        <option value="" disabled selected>Select your course program...</option>
+                        <option value="bca">BCA (Bachelor of Computer Applications)</option>
+                        <option value="bba">BBA (Bachelor of Business Administration)</option>
+                        <option value="bsc_it">B.Sc IT (Information Technology)</option>
+                        <option value="bcom">B.Com (Bachelor of Commerce)</option>
+                        <option value="btech">B.Tech (Bachelor of Technology)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 1rem;">Save Record to Database</button>
+        </form>
+    </div>
+</div>
+
+<div id="updateStudentModal" class="form-modal-overlay">
+    <div class="form-modal-card">
+        <div class="form-modal-header">
+            <h3><i class="fas fa-user-edit text-highlight"></i> Update Student</h3>
+            <button id="closeUpdateModalBtn" class="form-modal-close-btn">&times;</button>
+        </div>
+
+        <form class="auth-form" id="updateStudentForm" action="/update_student/" method="POST">
+            <div class="form-group">
+                <label for="update_student_name">Full Name</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" id="update_student_name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_student_email">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" id="update_student_email" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_student_password">Password (Leave blank to keep unchanged)</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" id="update_student_password"
+                        placeholder="Enter new password to modify">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_student_course">Course Stream Assignment</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-graduation-cap"></i>
+                    <select name="course" id="update_student_course" class="select-role" required>
+                        <option value="" disabled>Select your course program...</option>
+                        <option value="bca">BCA (Bachelor of Computer Applications)</option>
+                        <option value="bba">BBA (Bachelor of Business Administration)</option>
+                        <option value="bsc_it">B.Sc IT (Information Technology)</option>
+                        <option value="bcom">B.Com (Bachelor of Commerce)</option>
+                        <option value="btech">B.Tech (Bachelor of Technology)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 1rem;">Update Record</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const addModal = document.getElementById('studentModal');
+    const openAddBtn = document.getElementById('openModalBtn');
+    const closeAddBtn = document.getElementById('closeModalBtn');
+
+    openAddBtn.addEventListener('click', () => {
+        addModal.classList.add('modal-visible');
+    });
+
+    closeAddBtn.addEventListener('click', () => {
+        addModal.classList.remove('modal-visible');
+    });
+
+    const updateModal = document.getElementById('updateStudentModal');
+    const closeUpdateBtn = document.getElementById('closeUpdateModalBtn');
+    const updateForm = document.getElementById('updateStudentForm');
+
+    const updateNameInput = document.getElementById('update_student_name');
+    const updateEmailInput = document.getElementById('update_student_email');
+    const updatePasswordInput = document.getElementById('update_student_password');
+    const updateCourseSelect = document.getElementById('update_student_course');
+
+    document.querySelectorAll('.open-update-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const id = this.getAttribute('data-id');
+            const username = this.getAttribute('data-username');
+            const email = this.getAttribute('data-email');
+            const course = this.getAttribute('data-course');
+
+            updateNameInput.value = username;
+            updateEmailInput.value = email;
+            updatePasswordInput.value = "";
+            updateCourseSelect.value = course;
+
+            updateForm.action = '/update_student/' + id;
+            updateModal.classList.add('modal-visible');
+        });
+    });
+
+    closeUpdateBtn.addEventListener('click', () => {
+        updateModal.classList.remove('modal-visible');
+    });
+
+    window.addEventListener('click', (event) => {
+        if (event.target === addModal) {
+            addModal.classList.remove('modal-visible');
+        }
+        if (event.target === updateModal) {
+            updateModal.classList.remove('modal-visible');
+        }
+    });
+</script>
+{% endblock %}

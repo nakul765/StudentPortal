@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Educational & Co-Curricular Courses</h1>
+    <p>Explore specialized technical programs and external skill development academies driven entirely by our database matrix.</p>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 2rem;">
+    {% if courses == None or courses|length == 0 %}
+    <div class="table-container" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+        <i class="fas fa-book-reader" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+        <h3 style="color: var(--text-primary);">No Courses Available</h3>
+        <p style="color: var(--text-secondary);">There are currently no active course programs registered in the database engine.</p>
+    </div>
+    {% else %}
+    {% for course in courses %}
+    <div class="stat-card" style="flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; height: 100%; border-radius: 12px; position: relative; background-color: var(--bg-card);">
+        
+        <div style="width: 100%; height: 160px; position: relative; background-color: #111827;">
+            <div style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, var(--bg-sidebar) 0%, #111827 100%);">
+                <i class="fas fa-graduation-cap" style="font-size: 3rem; color: var(--border-color);"></i>
+            </div>
+            
+            {% if session.get('role') == 'admin' %}
+            <div style="position: absolute; top: 0.75rem; left: 0.75rem; display: flex; gap: 0.4rem; background: rgba(15, 22, 38, 0.85); backdrop-filter: blur(4px); padding: 0.35rem; border-radius: 6px; border: 1px solid var(--border-color); z-index: 10;">
+                <button class="action-btn edit-btn open-course-update-btn" 
+                        title="Modify Course Record Metadata"
+                        data-id="{{ course.id }}"
+                        data-title="{{ course.title }}"
+                        data-category="{{ course.category|lower }}"
+                        data-duration="{{ course.duration }}"
+                        data-description="{{ course.description }}"
+                        style="margin: 0; padding: 0.25rem; font-size: 0.9rem;">
+                    <i class="fas fa-edit"></i>
+                </button>
+                
+                <form action="/delete_course/{{ course.id }}" method="POST" style="display: inline;">
+                    <button type="submit" class="action-btn delete-btn" title="Delete Course Record" style="margin: 0; padding: 0.25rem; font-size: 0.9rem;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <span class="status-badge" style="position: absolute; top: 0.75rem; right: 0.75rem; background-color: rgba(15, 22, 38, 0.85); backdrop-filter: blur(4px); color: var(--accent); border: 1px solid var(--border-color); font-size: 0.7rem;">
+                {{ course.category|upper if course.category else 'EXTERNAL' }}
+            </span>
+        </div>
+
+        <div style="padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; background-color: var(--bg-card); box-sizing: border-box;">
+            <div style="margin-bottom: 1.25rem;">
+                <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; line-height: 1.3;">
+                    {{ course.title }}
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0;">
+                    {{ course.description }}
+                </p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 0.85rem; gap: 0.5rem; flex-wrap: wrap;">
+                <div style="display: flex; flex-direction: column; min-width: 80px;">
+                    <span style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Duration</span>
+                    <span style="color: var(--text-primary); font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ course.duration if course.duration else 'Self-Paced' }}</span>
+                </div>
+                
+                <form action="/enroll_course/{{ course.id }}" method="POST" style="margin: 0; flex-grow: 1; max-width: 100%;">
+                    <button type="submit" class="btn-add" style="padding: 0.5rem 0.75rem; font-size: 0.8rem; border-radius: 6px; width: 100%; justify-content: center;">
+                        <i class="fas fa-user-plus"></i> Enroll Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+
+<div id="updateCourseModal" class="form-modal-overlay">
+    <div class="form-modal-card">
+        <div class="form-modal-header">
+            <h3><i class="fas fa-book-open text-highlight"></i> Modify Course Fields</h3>
+            <button id="closeCourseModalBtn" class="form-modal-close-btn">&times;</button>
+        </div>
+
+        <form class="auth-form" id="updateCourseForm" action="/edit_course/" method="POST">
+            <div class="form-group">
+                <label for="update_course_title">Course Title</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-heading"></i>
+                    <input type="text" name="title" id="update_course_title" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_course_category">Academic Classification</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-tags"></i>
+                    <select name="category" id="update_course_category" class="select-role" required>
+                        <option value="technical">Technical Development</option>
+                        <option value="creative">Creative Arts & Music</option>
+                        <option value="fitness">Martial Arts & Fitness</option>
+                        <option value="media">Media & Acting</option>
+                        <option value="sports">Athletics & Sports</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_course_duration">Program Timeline Duration</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-hourglass-half"></i>
+                    <input type="text" name="duration" id="update_course_duration" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_course_desc">Course Syllabus Description</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-align-left" style="top: 1rem; transform: none;"></i>
+                    <textarea name="description" id="update_course_desc" rows="4" required
+                              style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); outline: none; transition: all 0.3s ease; resize: vertical; min-height: 100px; font-family: inherit;"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 0.5rem;">Commit Modification Changes</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const courseModal = document.getElementById('updateCourseModal');
+    const closeCourseBtn = document.getElementById('closeCourseModalBtn');
+    const courseForm = document.getElementById('updateCourseForm');
+    
+    const updateTitle = document.getElementById('update_course_title');
+    const updateCategory = document.getElementById('update_course_category');
+    const updateDuration = document.getElementById('update_course_duration');
+    const updateDesc = document.getElementById('update_course_desc');
+
+    document.querySelectorAll('.open-course-update-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const title = this.getAttribute('data-title');
+            const category = this.getAttribute('data-category');
+            const duration = this.getAttribute('data-duration');
+            const description = this.getAttribute('data-description');
+
+            updateTitle.value = title;
+            updateCategory.value = category;
+            updateDuration.value = duration;
+            updateDesc.value = description;
+
+            courseForm.action = '/edit_course/' + id;
+            courseModal.classList.add('modal-visible');
+        });
+    });
+
+    if (closeCourseBtn) {
+        closeCourseBtn.addEventListener('click', () => {
+            courseModal.classList.remove('modal-visible');
+        });
+    }
+
+    window.addEventListener('click', (event) => {
+        if (event.target === courseModal) {
+            courseModal.classList.remove('modal-visible');
+        }
+    });
+</script>
+{% endblock %}

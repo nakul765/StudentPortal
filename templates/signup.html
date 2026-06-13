@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block body_class %}auth-page-view{% endblock %}
+
+{% block content %}
+<div class="auth-card-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fas fa-graduation-cap auth-icon"></i>
+            <h2>Create Account</h2>
+            <p>Join the StudentPortal network</p>
+        </div>
+
+        <form class="auth-form" action="/signup" method="POST">
+            <div class="form-group">
+                <label for="username">Full Name</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" id="username" placeholder="eg.nakul panchal" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" id="email" placeholder="eg.nakul@university.com" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" id="password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Account Role</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user-shield"></i>
+                    <select name="role" id="role" class="select-role" required>
+                        <option value="student" selected>Student</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" id="courseFieldGroup">
+                <label for="course">Academic Course Stream</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-book-open"></i>
+                    <select name="course" id="course" class="select-role">
+                        <option value="" disabled selected>Select your course program...</option>
+                        <option value="bca">BCA (Bachelor of Computer Applications)</option>
+                        <option value="bba">BBA (Bachelor of Business Administration)</option>
+                        <option value="bsc_it">B.Sc IT (Information Technology)</option>
+                        <option value="bcom">B.Com (Bachelor of Commerce)</option>
+                        <option value="btech">B.Tech (Bachelor of Technology)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Register</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="/login">Log In</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const roleSelect = document.getElementById("role");
+        const courseFieldGroup = document.getElementById("courseFieldGroup");
+        const courseSelect = document.getElementById("course");
+
+        function handleRoleTransition() {
+            if (roleSelect.value === "student") {
+                courseFieldGroup.style.display = "block";
+                courseSelect.setAttribute("required", "required");
+            } else {
+                courseFieldGroup.style.display = "none";
+                courseSelect.removeAttribute("required");
+                courseSelect.value = ""; 
+            }
+        }
+
+        roleSelect.addEventListener("change", handleRoleTransition);
+        handleRoleTransition(); 
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Dashboard Overview</h1>
+    <p>Real-time analytics and student engagement matrix.</p>
+</div>
+
+<div class="table-container" style="margin-top: 2rem; padding: 2rem; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: 100%;">
+    <div class="table-header" style="width: 100%; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <h2><i class="fas fa-chart-pie text-highlight" style="margin-right: 0.5rem;"></i> System Engagement Matrix</h2>
+    </div>
+
+    <div style="position: relative; width: 100%; max-width: 320px; height: 320px; display: flex; justify-content: center; align-items: center; margin: 0 auto;">
+        <canvas id="bigCircularDashboard" width="320" height="320" style="position: absolute; top: 0; left: 0; z-index: 1; max-width: 100%; height: auto;"></canvas>
+        
+        <div style="position: relative; z-index: 5; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px;">
+            <i class="fas fa-bolt" style="font-size: 2rem; color: var(--accent); margin-bottom: 0.5rem; filter: drop-shadow(0 0 8px var(--accent-glow));"></i>
+            <span style="font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">Engagement Index</span>
+            <h2 style="font-size: 2.25rem; font-weight: 700; color: var(--text-primary); margin: 0.25rem 0; font-family: monospace;">{{ overall_status }}%</h2>
+            <span class="status-badge active-status" style="padding: 0.25rem 0.7rem; font-size: 0.72rem;">
+                {% if overall_status > 70 %} HIGH ACTIVITY {% else %} STABLE {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 1.5rem 2.5rem; margin-top: 2.5rem; justify-content: center; flex-wrap: wrap; width: 100%; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span style="width: 12px; height: 12px; background-color: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent-glow); flex-shrink: 0;"></span>
+            <span style="font-size: 0.9rem; color: var(--text-primary); font-weight: 500;">Course Enrollment ({{ user_percentage }}%)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span style="width: 12px; height: 12px; background-color: var(--success); border-radius: 50%; box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); flex-shrink: 0;"></span>
+            <span style="font-size: 0.9rem; color: var(--text-primary); font-weight: 500;">Class Utilization ({{ course_percentage }}%)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <span style="width: 12px; height: 12px; background-color: #a855f7; border-radius: 50%; box-shadow: 0 0 8px rgba(168, 85, 247, 0.5); flex-shrink: 0;"></span>
+            <span style="font-size: 0.9rem; color: var(--text-primary); font-weight: 500;">Event Attendance ({{ event_percentage }}%)</span>
+        </div>
+    </div>
+</div>
+
+<div class="stats-grid" style="margin-top: 2rem;">
+    <div class="stat-card" style="justify-content: space-between; flex-wrap: nowrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; min-width: 0;">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info" style="min-width: 0;">
+                <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Students (Enrolled)</h3>
+                <p class="stat-number" style="font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ participated_courses_count }} <span style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 400;">/ {{ count_user }}</span></p>
+            </div>
+        </div>
+        <div class="circle-chart" style="--progress: {{ user_percentage }}%; --chart-color: var(--accent);">
+            <span class="circle-value">{{ user_percentage }}%</span>
+        </div>
+    </div>
+
+    <div class="stat-card" style="justify-content: space-between; flex-wrap: nowrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; min-width: 0;">
+            <div class="stat-icon icon-courses"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-info" style="min-width: 0;">
+                <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Active Courses</h3>
+                <p class="stat-number" style="font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ count_course }} <span style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 400;">Open</span></p>
+            </div>
+        </div>
+        <div class="circle-chart" style="--progress: {{ course_percentage }}%; --chart-color: var(--success);">
+            <span class="circle-value">{{ course_percentage }}%</span>
+        </div>
+    </div>
+    
+    <div class="stat-card" style="justify-content: space-between; flex-wrap: nowrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1rem; min-width: 0;">
+            <div class="stat-icon icon-attendance"><i class="fas fa-calendar-alt"></i></div>
+            <div class="stat-info" style="min-width: 0;">
+                <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Event Turnout</h3>
+                <p class="stat-number" style="font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ participated_events_count }} <span style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 400;">Users</span></p>
+            </div>
+        </div>
+        <div class="circle-chart" style="--progress: {{ event_percentage }}%; --chart-color: #a855f7;">
+            <span class="circle-value">{{ event_percentage }}%</span>
+        </div>
+    </div>
+</div>
+
+<div class="table-container" style="margin-top: 2rem;">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Assigned Course</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if users|length == 0 %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                        <i class="fas fa-folder-open" style="margin-right: 0.5rem;"></i> No recent student entries found.
+                    </td>
+                </tr>
+                {% else %}
+                    {% for u in users %}
+                    <tr>
+                        <td>#STU-{{ u.id }}</td>
+                        <td>{{ u.username }}</td>
+                        <td>
+                            {% if u.course %}
+                                <span style="color: var(--accent); font-weight: 500;">{{ u.course|upper }}</span>
+                            {% else %}
+                                <span style="color: var(--text-secondary); font-style: italic;">Not Enrolled</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="status-badge active-status">{{ u.role|upper }}</span></td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const canvas = document.getElementById('bigCircularDashboard');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        
+        const datasets = [
+            { percentage: parseInt("{{ user_percentage }}") || 0, color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.4)', radius: 130, width: 14 }, 
+            { percentage: parseInt("{{ course_percentage }}") || 0, color: '#10b981', glow: 'rgba(16, 185, 129, 0.4)', radius: 105, width: 14 }, 
+            { percentage: parseInt("{{ event_percentage }}") || 0, color: '#a855f7', glow: 'rgba(168, 85, 247, 0.4)', radius: 80,  width: 14 }  
+        ];
+
+        function drawDashboard() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 148, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            datasets.forEach(data => {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.lineWidth = data.width;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, data.radius, 0, 2 * Math.PI);
+                ctx.stroke();
+
+                const startAngle = -0.5 * Math.PI;
+                const endAngle = startAngle + (2 * Math.PI * (data.percentage / 100));
+
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = data.glow;
+
+                ctx.strokeStyle = data.color;
+                ctx.lineWidth = data.width;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, data.radius, startAngle, endAngle);
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+            });
+        }
+
+        drawDashboard();
+    });
+</script>
+{% endblock %}

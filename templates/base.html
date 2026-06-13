@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StudentPortal{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css' ) }}">
+<style>
+    :root {
+        --font-family: 'Inter', sans-serif;
+        --text-weight-modifier: 400;
+        --font-size-base: 16px;
+        --letter-spacing-base: 0px;
+        --border-radius: 12px;
+        --card-radius: 12px;
+        --trans-speed: 0.3s;
+        --glass-blur: 8px;
+    }
+
+    .stat-card, .table-container, .auth-card {
+        background-color: rgba(var(--bg-card), 0.7) !important;
+        backdrop-filter: blur(var(--glass-blur)) !important;
+        -webkit-backdrop-filter: blur(var(--glass-blur)) !important;
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
+        border-radius: var(--card-radius) !important;
+        transition: transform var(--trans-speed) ease, box-shadow var(--trans-speed) ease !important;
+    }
+    .stat-card:hover, .table-container:hover {
+        transform: translateY(-4px) scale(1.01);
+        box-shadow: 0 12px 40px 0 var(--accent-glow, rgba(56, 189, 248, 0.25)) !important;
+    }
+
+    body, h1, h2, h3, th, td, label, input, select, button, textarea {
+        font-family: var(--font-family) !important;
+        font-weight: var(--text-weight-modifier);
+        letter-spacing: var(--letter-spacing-base);
+    }
+    body {
+        font-size: var(--font-size-base) !important;
+    }
+
+    table {
+        border-collapse: separate !important;
+        border-spacing: 0 0.5rem !important;
+    }
+    thead th {
+        position: sticky;
+        top: 0;
+        background: var(--bg-sidebar);
+        z-index: 2;
+        border-bottom: 2px solid var(--accent) !important;
+    }
+    tbody tr {
+        background: rgba(255, 255, 255, 0.02);
+        transition: background var(--trans-speed);
+    }
+    tbody tr:hover {
+        background: rgba(var(--accent), 0.08) !important;
+    }
+    td {
+        border-top: 1px solid var(--border-color) !important;
+        border-bottom: 1px solid var(--border-color) !important;
+        padding: 1.1rem 1rem !important;
+    }
+    td:first-child { border-left: 1px solid var(--border-color); border-radius: var(--border-radius) 0 0 var(--border-radius); }
+    td:last-child { border-right: 1px solid var(--border-color); border-radius: 0 var(--border-radius) var(--border-radius) 0; }
+
+    .input-wrapper input, .input-wrapper select, .input-wrapper textarea {
+        border-radius: var(--border-radius) !important;
+        background-color: rgba(0, 0, 0, 0.25) !important;
+        border: 1px solid var(--border-color) !important;
+        transition: border-color var(--trans-speed), box-shadow var(--trans-speed) !important;
+    }
+    .input-wrapper input:focus, .input-wrapper select:focus, .input-wrapper textarea:focus {
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 14px var(--accent-glow) !important;
+    }
+
+    .btn-submit, .btn-add {
+        border-radius: var(--border-radius) !important;
+        transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s !important;
+    }
+    .btn-submit:hover, .btn-add:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 0 15px var(--accent-glow) !important;
+    }
+
+    #globalGlobalFXCanvas {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        pointer-events: none;
+        z-index: -1;
+    }
+</style>
+
+<canvas id="globalGlobalFXCanvas"></canvas>
+
+<script>
+    (function() {
+        const cachedSetup = localStorage.getItem('frontend_master_tokens');
+        const presets = {
+            default: { '--bg-main': '#0b0f19', '--bg-sidebar': '#0f1626', '--bg-card': '21, 29, 48', '--text-primary': '#f8fafc', '--text-secondary': '#94a3b8', '--border-color': '#22314d' },
+            light: { '--bg-main': '#f8fafc', '--bg-sidebar': '#ffffff', '--bg-card': '255, 255, 255', '--text-primary': '#0f172a', '--text-secondary': '#475569', '--border-color': '#cbd5e1' },
+            dark: { '--bg-main': '#030712', '--bg-sidebar': '#111827', '--bg-card': '31, 41, 55', '--text-primary': '#f9fafb', '--text-secondary': '#9ca3af', '--border-color': '#374151' },
+            glacier: { '--bg-main': '#f0fdfa', '--bg-sidebar': '#ccfbf1', '--bg-card': '255, 255, 255', '--text-primary': '#115e59', '--text-secondary': '#14b8a6', '--border-color': '#99f6e4' },
+            forest: { '--bg-main': '#022c22', '--bg-sidebar': '#064e3b', '--bg-card': '6, 95, 70', '--text-primary': '#f0fdf4', '--text-secondary': '#a7f3d0', '--border-color': '#047857' },
+            ocean: { '--bg-main': '#071e22', '--bg-sidebar': '#1d2d44', '--bg-card': '62, 92, 118', '--text-primary': '#f0f8ff', '--text-secondary': '#90e0ef', '--border-color': '#0077b6' },
+            sunset: { '--bg-main': '#2b0f04', '--bg-sidebar': '#4a1505', '--bg-card': '110, 34, 8', '--text-primary': '#fff7ed', '--text-secondary': '#ffedd5', '--border-color': '#ea580c' },
+            neon: { '--bg-main': '#090014', '--bg-sidebar': '#1a0033', '--bg-card': '45, 0, 86', '--text-primary': '#fae8ff', '--text-secondary': '#f5d0fe', '--border-color': '#c084fc' },
+            royal: { '--bg-main': '#1e1b4b', '--bg-sidebar': '#2e1065', '--bg-card': '59, 7, 100', '--text-primary': '#faf5ff', '--text-secondary': '#e9d5ff', '--border-color': '#581c87' },
+            cyber: { '--bg-main': '#0c0a09', '--bg-sidebar': '#1c1917', '--bg-card': '41, 37, 36', '--text-primary': '#fef08a', '--text-secondary': '#fef9c3', '--border-color': '#78350f' },
+            lava: { '--bg-main': '#120101', '--bg-sidebar': '#240202', '--bg-card': '58, 4, 4', '--text-primary': '#f9fafb', '--text-secondary': '#f94144', '--border-color': '#f94144' },
+            galaxy: { '--bg-main': '#02000a', '--bg-sidebar': '#05021a', '--bg-card': '10, 6, 51', '--text-primary': '#f7f4fa', '--text-secondary': '#d8bbff', '--border-color': '#3c096c' },
+            matrix: { '--bg-main': '#000000', '--bg-sidebar': '#010801', '--bg-card': '3, 20, 3', '--text-primary': '#00ff00', '--text-secondary': '#00cc00', '--border-color': '#005500' },
+            gold: { '--bg-main': '#0a0a0a', '--bg-sidebar': '#141414', '--bg-card': '31, 31, 31', '--text-primary': '#ffffff', '--text-secondary': '#b5b5b5', '--border-color': '#aa8811' },
+            sakura: { '--bg-main': '#fff0f5', '--bg-sidebar': '#ffe4e1', '--bg-card': '255, 255, 255', '--text-primary': '#db7093', '--text-secondary': '#ff1493', '--border-color': '#ffb6c1' },
+            winter: { '--bg-main': '#f0f8ff', '--bg-sidebar': '#e6f2ff', '--bg-card': '255, 255, 255', '--text-primary': '#2f4f4f', '--text-secondary': '#5f9ea0', '--border-color': '#b0c4de' },
+            earth: { '--bg-main': '#1c130c', '--bg-sidebar': '#2e2218', '--bg-card': '66, 50, 37', '--text-primary': '#fdfbf7', '--text-secondary': '#d9c5b2', '--border-color': '#5c4431' },
+            rainbow: { '--bg-main': '#0f0f14', '--bg-sidebar': '#181824', '--bg-card': '34, 34, 53', '--text-primary': '#ffffff', '--text-secondary': '#64dfdf', '--border-color': '#48cae4' },
+            retro: { '--bg-main': '#050014', '--bg-sidebar': '#10002b', '--bg-card': '36, 0, 70', '--text-primary': '#39ff14', '--text-secondary': '#00ffff', '--border-color': '#ff007f' },
+            ai: { '--bg-main': '#020208', '--bg-sidebar': '#070814', '--bg-card': '13, 15, 38', '--text-primary': '#ffffff', '--text-secondary': '#00f0ff', '--border-color': '#1d2466' },
+            spiderman: { '--bg-main': '#04060e', '--bg-sidebar': '#111625', '--bg-card': '26, 36, 63', '--text-primary': '#f87171', '--text-secondary': '#94a3b8', '--border-color': '#b91c1c' },
+            ironman: { '--bg-main': '#1c0505', '--bg-sidebar': '#310a0a', '--bg-card': '74, 13, 13', '--text-primary': '#fbbf24', '--text-secondary': '#f97316', '--border-color': '#b91c1c' },
+            bmwm: { '--bg-main': '#080c14', '--bg-sidebar': '#0f172a', '--bg-card': '30, 41, 59', '--text-primary': '#38bdf8', '--text-secondary': '#f43f5e', '--border-color': '#2563eb' },
+            space: { '--bg-main': '#020205', '--bg-sidebar': '#050510', '--bg-card': '12, 12, 28', '--text-primary': '#e2e8f0', '--text-secondary': '#a78bfa', '--border-color': '#1e1b4b' },
+            diamond: { '--bg-main': '#0f172a', '--bg-sidebar': '#1e293b', '--bg-card': '51, 65, 85', '--text-primary': '#e2e8f0', '--text-secondary': '#38bdf8', '--border-color': '#94a3b8' },
+            moon: { '--bg-main': '#090d16', '--bg-sidebar': '#111827', '--bg-card': '31, 41, 55', '--text-primary': '#f1f5f9', '--text-secondary': '#94a3b8', '--border-color': '#475569' },
+            warrior: { '--bg-main': '#140c06', '--bg-sidebar': '#24150b', '--bg-card': '54, 32, 17', '--text-primary': '#f7ac6f', '--text-secondary': '#d97706', '--border-color': '#78350f' },
+            collaboration: { '--bg-main': '#0b0f19', '--bg-sidebar': '#0f1626', '--bg-card': '21, 29, 48', '--text-primary': '#60a5fa', '--text-secondary': '#34d399', '--border-color': '#1d4ed8' }
+        };
+
+        let token = cachedSetup ? JSON.parse(cachedSetup) : { themeId: 'default', accent: '#38bdf8', fontFamily: "'Inter', sans-serif", fontWeight: '400', fontSize: '16px', letterSpacing: '0px', uiDensity: 'comfortable', borderRadius: '12px', glassStrength: '5px', stickyNavbar: true, glassNavbar: true, enableAnimations: true, animationSpeed: '0.3s', particles: 'none', showStats: true, showRecent: true, highContrast: false, dyslexic: false, schedule: false };
+
+        const targetElement = document.documentElement;
+
+        if (token.schedule) {
+            const currentHour = new Date().getHours();
+            const isDaylightMode = currentHour >= 6 && currentHour < 18;
+            token.themeId = isDaylightMode ? (token.dayTheme || 'light') : (token.nightTheme || 'default');
+        }
+
+        const map = presets[token.themeId] || presets.default;
+        Object.keys(map).forEach(key => { targetElement.style.setProperty(key, map[key]); });
+
+        targetElement.style.setProperty('--accent', token.accent || '#38bdf8');
+        targetElement.style.setProperty('--font-family', token.dyslexic ? 'OpenDyslexic, sans-serif' : (token.fontFamily || "'Inter', sans-serif"));
+        targetElement.style.setProperty('--text-weight-modifier', token.fontWeight || '400');
+        targetElement.style.setProperty('--font-size-base', token.fontSize || '16px');
+        targetElement.style.setProperty('--letter-spacing-base', token.letterSpacing || '0px');
+        targetElement.style.setProperty('--border-radius', token.borderRadius || '12px');
+        targetElement.style.setProperty('--card-radius', token.borderRadius || '12px');
+        targetElement.style.setProperty('--trans-speed', token.enableAnimations ? (token.animationSpeed || '0.3s') : '0s');
+        targetElement.style.setProperty('--glass-blur', token.glassStrength || '5px');
+
+        if (token.highContrast) {
+            targetElement.style.setProperty('--bg-main', '#000000');
+            targetElement.style.setProperty('--bg-sidebar', '#000000');
+            targetElement.style.setProperty('--bg-card', '0, 0, 0');
+            targetElement.style.setProperty('--text-primary', '#ffffff');
+            targetElement.style.setProperty('--text-secondary', '#e2e8f0');
+            targetElement.style.setProperty('--border-color', '#ffffff');
+            targetElement.style.setProperty('--accent', '#ffffff');
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const stats = document.querySelector('.stats-grid');
+            if (stats) stats.style.display = (token.showStats !== false) ? 'grid' : 'none';
+            
+            const table = document.querySelector('.table-container');
+            if (table) table.style.display = (token.showRecent !== false) ? 'block' : 'none';
+
+            const navbar = document.querySelector('.navbar');
+            if (navbar) {
+                navbar.style.position = (token.stickyNavbar !== false) ? 'fixed' : 'absolute';
+                navbar.style.backgroundColor = token.glassNavbar ? 'rgba(var(--bg-card), 0.75)' : 'var(--bg-sidebar)';
+                if (token.glassNavbar) navbar.style.backdropFilter = 'blur(var(--glass-blur))';
+            }
+
+            if (token.uiDensity === 'compact') {
+                document.querySelectorAll('.stat-card, td, th, .settings-section-card').forEach(el => el.style.padding = '0.6rem');
+            } else if (token.uiDensity === 'spacious') {
+                document.querySelectorAll('.stat-card, td, th, .settings-section-card').forEach(el => el.style.padding = '2.2rem');
+            }
+
+            let chosenFX = token.performance === 'eco' ? 'none' : (token.particles && token.particles !== 'none' ? token.particles : token.themeId);
+            window.triggerGlobalFXEngine(chosenFX, token.performance || 'balanced');
+        });
+    })();
+
+    let canvasEngineLoopRef = null;
+    window.triggerGlobalFXEngine = function(fxType, performanceMode = 'balanced') {
+        if (canvasEngineLoopRef) { canvasEngineLoopRef.kill(); canvasEngineLoopRef = null; }
+        const canvas = document.getElementById('globalGlobalFXCanvas');
+        if (!canvas || fxType === 'none' || fxType === undefined) {
+            if(canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            return;
+        }
+
+        const ctx = canvas.getContext('2d');
+        let handle = null, pool = [], customFrameCounter = 0;
+        const syncSize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+        window.addEventListener('resize', syncSize); syncSize();
+
+        const activeAccentHue = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#38bdf8';
+
+        class ElementNode {
+            constructor(type) {
+                this.type = type; 
+                this.reset();
+                if (type === 'matrix') this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.size = Math.random() * 3 + 1;
+                this.alpha = Math.random() * 0.5 + 0.2;
+                
+                if (this.type === 'lava' || this.type === 'fire') {
+                    this.y = canvas.height + Math.random() * 20;
+                    this.speedY = Math.random() * -1.8 - 0.6;
+                    this.speedX = Math.random() * 1.0 - 0.5;
+                    this.size = Math.random() * 5 + 1;
+                } else if (this.type === 'matrix') {
+                    this.y = -20;
+                    this.speedY = Math.random() * 3 + 4;
+                    this.speedX = 0;
+                } else if (this.type === 'rain' || this.type === 'ocean') {
+                    this.y = Math.random() * canvas.height;
+                    this.speedY = this.type === 'rain' ? Math.random() * 5 + 7 : Math.random() * 0.5 + 0.5;
+                    this.speedX = this.type === 'rain' ? -0.5 : Math.random() * 0.2 - 0.1;
+                } else if (this.type === 'sakura') {
+                    this.y = -10;
+                    this.speedY = Math.random() * 1 + 0.8;
+                    this.speedX = Math.random() * 1 + 0.5;
+                    this.size = Math.random() * 4 + 2;
+                } else if (this.type === 'snowfall' || this.type === 'glacier') {
+                    this.y = -10;
+                    this.speedY = Math.random() * 1 + 0.5;
+                    this.speedX = Math.random() * 1 - 0.5;
+                    this.size = Math.random() * 3.5 + 1;
+                } else if (this.type === 'spiderman') {
+                    this.y = Math.random() * canvas.height;
+                    this.speedY = Math.random() * 0.8 - 0.4;
+                    this.speedX = Math.random() * 0.8 - 0.4;
+                    this.size = Math.random() * 3 + 1;
+                } else if (this.type === 'ironman') {
+                    this.y = Math.random() * canvas.height;
+                    this.speedX = Math.random() * 2 - 1;
+                    this.speedY = Math.random() * -1.5 - 0.5;
+                    this.size = Math.random() * 3 + 1;
+                } else if (this.type === 'bmwm') {
+                    this.y = Math.random() * canvas.height;
+                    this.speedX = Math.random() * 18 + 12; 
+                    this.speedY = Math.random() * 0.2 - 0.1;
+                    this.size = Math.random() * 2 + 1;
+                } else if (this.type === 'space' || this.type === 'galaxy') {
+                    this.y = Math.random() * canvas.height;
+                    this.speedX = Math.random() * 0.1 - 0.05;
+                    this.speedY = Math.random() * -0.15 - 0.05;
+                    this.size = Math.random() * 2.5 + 0.5;
+                    this.isShootingStar = Math.random() < 0.015;
+                    if(this.isShootingStar) {
+                        this.x = Math.random() * (canvas.width * 0.4);
+                        this.y = 0;
+                        this.speedX = Math.random() * 12 + 12;
+                        this.speedY = Math.random() * 10 + 10;
+                    }
+                } else if (this.type === 'collaboration') {
+                    this.y = Math.random() * canvas.height;
+                    this.speedX = Math.random() * 1.0 - 0.5;
+                    this.speedY = Math.random() * 1.0 - 0.5;
+                    this.size = Math.random() * 4 + 1;
+                } else {
+                    this.y = Math.random() * canvas.height;
+                    this.speedY = Math.random() * -0.5 - 0.2;
+                    this.speedX = Math.random() * 0.4 - 0.2;
+                }
+            }
+            step() {
+                this.x += this.speedX; 
+                this.y += this.speedY;
+                
+                if (this.type === 'bmwm' && this.x > canvas.width) { this.x = -150; this.y = Math.random() * canvas.height; }
+                else if (this.isShootingStar && (this.x > canvas.width || this.y > canvas.height)) { this.reset(); }
+                else if ((this.speedY > 0 && this.y > canvas.height) || (this.speedY < 0 && this.y < -20) || this.x > canvas.width || this.x < -20) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                if (this.type === 'matrix') {
+                    ctx.fillStyle = 'rgba(0, 255, 0, ' + this.alpha + ')'; 
+                    ctx.font = '13px monospace';
+                    ctx.fillText(String.fromCharCode(0x30A0 + Math.random() * 96), this.x, this.y);
+                } else if (this.type === 'lava' || this.type === 'fire') {
+                    ctx.fillStyle = Math.random() > 0.5 ? '#f94144' : '#f3722c';
+                    ctx.shadowBlur = 10; ctx.shadowColor = '#ef4444';
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                } else if (this.type === 'sakura') {
+                    ctx.fillStyle = 'rgba(255, 182, 193, 0.6)';
+                    ctx.beginPath(); ctx.ellipse(this.x, this.y, this.size, this.size + 2, Math.PI / 4, 0, 2 * Math.PI); ctx.fill();
+                } else if (this.type === 'snowfall' || this.type === 'glacier') {
+                    ctx.fillStyle = 'rgba(255, 255, 255, ' + this.alpha + ')';
+                    ctx.shadowBlur = 4; ctx.shadowColor = '#e0f2fe';
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                } else if (this.type === 'rain') {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)'; ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(this.x, this.y + 14); ctx.stroke();
+                } else if (this.type === 'spiderman') {
+                    ctx.fillStyle = 'rgba(239, 68, 68, ' + this.alpha + ')';
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                } else if (this.type === 'ironman') {
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(251, 191, 36, 0.7)' : 'rgba(220, 38, 38, 0.6)';
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                } else if (this.type === 'bmwm') {
+                    let rNode = Math.random();
+                    ctx.strokeStyle = rNode > 0.66 ? '#2563eb' : (rNode > 0.33 ? '#9333ea' : '#e11d48');
+                    ctx.lineWidth = this.size;
+                    ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(this.x + 45, this.y); ctx.stroke();
+                } else if (this.type === 'space' || this.type === 'galaxy') {
+                    if (this.isShootingStar) {
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.lineTo(this.x - this.speedX * 1.5, this.y - this.speedY * 1.5); ctx.stroke();
+                    } else {
+                        ctx.fillStyle = 'rgba(255, 255, 255, ' + this.alpha + ')';
+                        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                    }
+                } else if (this.type === 'collaboration') {
+                    ctx.fillStyle = Math.random() > 0.5 ? '#60a5fa' : '#34d399';
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.fillStyle = activeAccentHue;
+                    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function renderComplexThemeLayouts() {
+            if (fxType === 'spiderman') {
+                ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (let i = 0; i <= canvas.width; i += 80) { ctx.moveTo(i, 0); ctx.lineTo(canvas.width / 2, canvas.height / 2); }
+                for (let r = 50; r < canvas.width; r += 70) { ctx.moveTo(canvas.width/2 + r, canvas.height/2); ctx.arc(canvas.width/2, canvas.height/2, r, 0, Math.PI * 2); }
+                ctx.stroke();
+            } else if (fxType === 'ironman') {
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(canvas.width - 100, 100, 50, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(canvas.width - 100, 100, 30, 0, Math.PI * 2); ctx.stroke();
+            } else if (fxType === 'space' || fxType === 'galaxy') {
+                let gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 10, canvas.width/2, canvas.height/2, canvas.width * 0.7);
+                gradient.addColorStop(0, 'rgba(124, 58, 237, 0.06)');
+                gradient.addColorStop(0.6, 'rgba(30, 27, 75, 0.02)');
+                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = gradient; ctx.fillRect(0,0,canvas.width,canvas.height);
+            } else if (fxType === 'collaboration') {
+                ctx.strokeStyle = 'rgba(96, 165, 250, 0.05)'; ctx.lineWidth = 1;
+                ctx.beginPath();
+                for(let i = 0; i < pool.length; i++) {
+                    for(let j = i + 1; j < pool.length; j++) {
+                        let d = Math.hypot(pool[i].x - pool[j].x, pool[i].y - pool[j].y);
+                        if(d < 120) { ctx.moveTo(pool[i].x, pool[i].y); ctx.lineTo(pool[j].x, pool[j].y); }
+                    }
+                }
+                ctx.stroke();
+            } else if (fxType === 'fire' || fxType === 'lava') {
+                let gradient = ctx.createLinearGradient(0, canvas.height - 150, 0, canvas.height);
+                gradient.addColorStop(0, 'rgba(239, 68, 68, 0)');
+                gradient.addColorStop(1, 'rgba(220, 38, 38, 0.12)');
+                ctx.fillStyle = gradient; ctx.fillRect(0, canvas.height - 150, canvas.width, 150);
+            }
+        }
+
+        let capacity = performanceMode === 'eco' ? 0 : (performanceMode === 'balanced' ? 45 : 90);
+        if (window.innerWidth < 768) capacity = Math.min(capacity, 25); // Dynamic performance throttling for mobile viewports
+        for(let i = 0; i < capacity; i++) pool.push(new ElementNode(fxType));
+
+        function pulse() {
+            customFrameCounter++;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            renderComplexThemeLayouts();
+            pool.forEach(n => { n.step(); n.draw(); });
+            handle = requestAnimationFrame(pulse);
+        }
+        if (capacity > 0) pulse();
+
+        canvasEngineLoopRef = {
+            kill: () => { cancelAnimationFrame(handle); window.removeEventListener('resize', syncSize); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        };
+    };
+</script>
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+    <div id="preloader" class="loader-overlay">
+        <div class="loader"></div>
+    </div>
+
+    <div id="sidebarOverlay" class="sidebar-mobile-overlay"></div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <button id="sidebarToggle" class="sidebar-toggle-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <i class="fas fa-graduation-cap brand-icon"></i>
+            <span>Student<span class="text-highlight">Portal</span></span>
+        </div>
+        <div class="nav-profile">
+            {% if session.get('username') and session.get('user_id') %}
+            <span class="user-name">Welcome, {{ session.get('username') }}</span>
+            <div class="profile-avatar"><i class="fas fa-user"></i></div>
+            {% else %}
+            <span class="user-name">Welcome, Guest</span>
+            <div class="profile-avatar"><i class="fas fa-user"></i></div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <aside id="layoutSidebar" class="sidebar">
+            <ul class="nav-links">
+                {% if session.get('role') == 'admin' %}
+                <li><a href="/" class="{% if request.path == '/' %}active{% endif %}"><i class="fas fa-chart-pie"></i>
+                        Dashboard</a></li>
+                <li><a href="/students" class="{% if request.path == '/students' %}active{% endif %}"><i
+                            class="fas fa-user-graduate"></i> Students</a></li>
+                <li><a href="/courses" class="{% if request.path == '/courses' %}active{% endif %}"><i
+                            class="fas fa-book"></i> Courses</a></li>
+                <li><a href="/events" class="{% if request.path == '/events' %}active{% endif %}"><i
+                            class="fas fa-calendar-day"></i> Events</a></li>
+                <li><a href="/teachers" class="{% if request.path == '/teachers' %}active{% endif %}"><i
+                            class="fas fa-chalkboard-teacher"></i> Teachers</a></li>
+                <li><a href="/users" class="{% if request.path == '/users' %}active{% endif %}"><i
+                            class="fas fa-users"></i> Users</a></li>
+                <li><a href="/generate" class="{% if request.path == '/generate' %}active{% endif %}"><i
+                            class="fas fa-file-alt"></i> Generate</a></li>
+
+                {% elif session.get('role') == 'teacher' %}
+
+                <li><a href="/" class="{% if request.path == '/' %}active{% endif %}"><i class="fas fa-chart-pie"></i>
+                        Dashboard</a></li>
+                <li><a href="/students" class="{% if request.path == '/students' %}active{% endif %}"><i
+                            class="fas fa-user-graduate"></i> Students</a></li>
+                <li><a href="/courses" class="{% if request.path == '/courses' %}active{% endif %}"><i
+                            class="fas fa-book"></i> Courses</a></li>
+                <li><a href="/events" class="{% if request.path == '/events' %}active{% endif %}"><i
+                            class="fas fa-calendar-day"></i> Events</a></li>
+
+                {% else %}
+                <li><a href="/" class="{% if request.path == '/' %}active{% endif %}"><i class="fas fa-chart-pie"></i>
+                        Dashboard</a></li>
+                <li><a href="/courses" class="{% if request.path == '/courses' %}active{% endif %}"><i
+                            class="fas fa-book"></i> Courses</a></li>
+                <li><a href="/events" class="{% if request.path == '/events' %}active{% endif %}"><i
+                            class="fas fa-calendar-day"></i> Events</a></li>
+
+                {% endif %}
+
+                {% if session.get('user_id') %}
+                <li><a href="/profile" class="{% if request.path == '/profile' %}active{% endif %}"><i
+                            class="fas fa-user"></i> Profile</a></li>
+                <li><a href="/setting" class="{% if request.path == '/setting' %}active{% endif %}"><i
+                            class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="/logout" class="nav-logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                {% else %}
+                <li><a href="/login" class="{% if request.path == '/login' %}active{% endif %}"><i
+                            class="fas fa-sign-in-alt"></i> Login</a></li>
+                <li><a href="/signup" class="{% if request.path == '/signup' %}active{% endif %}"><i
+                            class="fas fa-user-plus"></i> Register</a></li>
+                {% endif %}
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () {
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 400);
+            }
+        });
+
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('layoutSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+
+        if (toggleBtn && sidebar && overlay) {
+            function toggleMobileSidebar() {
+                sidebar.classList.toggle('mobile-open');
+                overlay.classList.toggle('active');
+            }
+            toggleBtn.addEventListener('click', toggleMobileSidebar);
+            overlay.addEventListener('click', toggleMobileSidebar);
+
+            // Automatically fold sidebar away when clicking navigation endpoints on mobile views
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 992) {
+                        sidebar.classList.remove('mobile-open');
+                        overlay.classList.remove('active');
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

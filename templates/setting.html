@@ -1,0 +1,1038 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lato:wght@300;400;700&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+    .settings-wrapper {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 2rem;
+        margin-top: 1.5rem;
+        max-width: 1600px;
+        width: 100%;
+        position: relative;
+    }
+
+    .settings-sidebar-menu {
+        background-color: var(--bg-sidebar, #0f1626);
+        border: 1px solid var(--border-color, #22314d);
+        border-radius: var(--card-radius, 12px);
+        padding: 1rem;
+        height: max-content;
+        top: 90px;
+        position: sticky;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        z-index: 10;
+    }
+
+    .settings-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        color: var(--text-secondary, #94a3b8);
+        border-radius: var(--border-radius, 8px);
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all var(--trans-speed, 0.2s) ease;
+    }
+
+    .settings-menu-item:hover, .settings-menu-item.active {
+        color: var(--text-primary, #f8fafc);
+        background-color: var(--bg-main, #0b0f19);
+        box-shadow: 0 0 10px var(--accent-glow, rgba(56, 189, 248, 0.15));
+    }
+    
+    .settings-menu-item.active {
+        border-left: 3px solid var(--accent, #38bdf8);
+    }
+
+    .settings-panel-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        min-width: 0;
+    }
+
+    .settings-section-card {
+        background-color: var(--bg-card, #151d30);
+        border: 1px solid var(--border-color, #22314d);
+        border-radius: var(--card-radius, 12px);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-intensity, 0 10px 30px rgba(0,0,0,0.3));
+        transition: all var(--trans-speed, 0.3s) ease;
+        scroll-margin-top: 90px;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .settings-section-card h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-primary, #f8fafc);
+    }
+
+    .settings-section-card .section-desc {
+        color: var(--text-secondary, #94a3b8);
+        font-size: 0.88rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-color, #22314d);
+        padding-bottom: 0.75rem;
+    }
+
+    .grid-presets-theme {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 1rem;
+    }
+
+    .preset-theme-node {
+        background-color: rgba(255, 255, 255, 0.02);
+        border: 2px solid var(--border-color, #22314d);
+        border-radius: var(--border-radius, 8px);
+        padding: 1rem;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        transition: all var(--trans-speed, 0.2s) ease;
+    }
+
+    .preset-theme-node:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent, #38bdf8);
+        box-shadow: 0 0 15px var(--accent-glow, rgba(56, 189, 248, 0.2));
+    }
+
+    .preset-theme-node.active {
+        border-color: var(--accent, #38bdf8);
+        background-color: rgba(56, 189, 248, 0.04);
+    }
+    
+    .preset-theme-node.fav::after {
+        content: '\f521';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        color: #eab308;
+        font-size: 0.75rem;
+    }
+
+    .palette-swatch-row {
+        display: flex;
+        height: 14px;
+        width: 100%;
+        border-radius: 4px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .swatch-fill {
+        flex: 1;
+        height: 100%;
+    }
+
+    .customizer-control-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .control-block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .control-block label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-secondary, #94a3b8);
+    }
+
+    .dropdown-select-panel {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        background-color: var(--bg-main, #0b0f19);
+        border: 1px solid var(--border-color, #22314d);
+        color: var(--text-primary, #f8fafc);
+        border-radius: var(--border-radius, 6px);
+        outline: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: border-color var(--trans-speed, 0.2s);
+    }
+
+    .dropdown-select-panel:focus {
+        border-color: var(--accent, #38bdf8);
+    }
+
+    .slider-range-bar {
+        width: 100%;
+        height: 6px;
+        background: var(--bg-main, #0b0f19);
+        border-radius: 3px;
+        outline: none;
+        appearance: none;
+        accent-color: var(--accent, #38bdf8);
+        cursor: pointer;
+    }
+
+    .toggle-preference-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border-color, #22314d);
+        gap: 1rem;
+    }
+
+    .toggle-preference-row > div {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .toggle-preference-row strong {
+        display: block;
+        font-size: 0.9rem;
+        line-height: 1.3;
+    }
+
+    .toggle-preference-row span {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-top: 0.15rem;
+    }
+
+    .toggle-preference-row:last-child {
+        border-bottom: none;
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: var(--bg-main, #0b0f19);
+        border: 1px solid var(--border-color, #22314d);
+        transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 34px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 3px;
+        bottom: 3px;
+        background-color: var(--text-secondary, #94a3b8);
+        transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+        background-color: var(--accent, #38bdf8);
+        border-color: var(--accent, #38bdf8);
+    }
+
+    .toggle-switch input:checked + .toggle-slider:before {
+        transform: translateX(22px);
+        background-color: var(--bg-main, #0b0f19);
+    }
+
+    .management-bar-sticky {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bg-sidebar, #0f1626);
+        border: 1px solid var(--border-color, #22314d);
+        border-radius: var(--card-radius, 12px);
+        padding: 1rem 1.25rem;
+        margin-top: 1.5rem;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .management-bar-sticky > div {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .btn-action-panel {
+        padding: 0.65rem 1.1rem;
+        border-radius: var(--border-radius, 6px);
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        justify-content: center;
+        flex-grow: 1;
+    }
+
+    .btn-action-panel.save { background-color: var(--accent, #38bdf8); color: #000; }
+    .btn-action-panel.reset { background-color: rgba(248, 113, 113, 0.1); color: var(--danger, #f87171); border: 1px solid var(--danger, #f87171); }
+    .btn-action-panel.utility { background-color: rgba(255, 255, 255, 0.05); color: var(--text-primary, #f8fafc); border: 1px solid var(--border-color, #22314d); }
+
+    .btn-action-panel:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+    
+    .color-swatch-box {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid var(--border-color, #22314d);
+        transition: transform 0.2s;
+        flex-shrink: 0;
+    }
+    .color-swatch-box:hover, .color-swatch-box.selected {
+        transform: scale(1.1);
+        border-color: var(--text-primary, #f8fafc);
+    }
+    
+    @media(max-width: 992px) {
+        .settings-wrapper {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+        .settings-sidebar-menu {
+            display: none;
+        }
+    }
+
+    @media(min-width: 576px) {
+        .management-bar-sticky > div {
+            width: auto;
+            flex-grow: 1;
+        }
+        .btn-action-panel {
+            flex-grow: 0;
+        }
+    }
+</style>
+
+<div class="settings-wrapper">
+    <div class="settings-sidebar-menu">
+        <div class="settings-menu-item active" data-target="panel-themes"><i class="fas fa-palette"></i> Themes Engine</div>
+        <div class="settings-menu-item" data-target="panel-colors"><i class="fas fa-sliders-h"></i> Colors & Variables</div>
+        <div class="settings-menu-item" data-target="panel-typography"><i class="fas fa-font"></i> Typography & Fonts</div>
+        <div class="settings-menu-item" data-target="panel-ui"><i class="fas fa-desktop"></i> Interface Layouts</div>
+        <div class="settings-menu-item" data-target="panel-animations"><i class="fas fa-running"></i> Animations Grid</div>
+        <div class="settings-menu-item" data-target="panel-fx"><i class="fas fa-wand-magic-sparkles"></i> Background FX</div>
+        <div class="settings-menu-item" data-target="panel-modules"><i class="fas fa-th-large"></i> Structural Blocks</div>
+        <div class="settings-menu-item" data-target="panel-accessibility"><i class="fas fa-universal-access"></i> Accessibility Suite</div>
+    </div>
+
+    <div class="settings-panel-container">
+        
+        <div class="settings-section-card" id="panel-themes">
+            <h2><i class="fas fa-palette text-highlight"></i> Core Visual Theme Matrix</h2>
+            <div class="section-desc">Select a preset template design token layout to execute global interface restyling.</div>
+            
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem; align-items:center; gap: 0.5rem; flex-wrap: wrap;">
+                <span style="font-size:0.85rem; color:var(--text-secondary);">Quick Filter:</span>
+                <div style="display:flex; gap:0.5rem;">
+                    <button class="btn-action-panel utility" style="padding:0.4rem 0.8rem; font-size:0.75rem;" id="btnFilterFav"><i class="fas fa-crown"></i> Favorites</button>
+                    <button class="btn-action-panel utility" style="padding:0.4rem 0.8rem; font-size:0.75rem;" id="btnFilterAll"><i class="fas fa-list"></i> Show All</button>
+                </div>
+            </div>
+            
+            <div class="grid-presets-theme" id="themePresetInjectEngine"></div>
+        </div>
+
+        <div class="settings-section-card" id="panel-colors">
+            <h2><i class="fas fa-sliders-h text-highlight"></i> Core Color Mappings & Pickers</h2>
+            <div class="section-desc">Manually adjust accent variable profiles, gradients, and custom color variables.</div>
+            
+            <div class="customizer-control-grid">
+                <div class="control-block">
+                    <label>Quick Accent Presets Vector</label>
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; padding:0.25rem 0;" id="accentSwatchWrapper">
+                        <div class="color-swatch-box" style="background:#38bdf8;" data-color="#38bdf8"></div>
+                        <div class="color-swatch-box" style="background:#ef4444;" data-color="#ef4444"></div>
+                        <div class="color-swatch-box" style="background:#10b981;" data-color="#10b981"></div>
+                        <div class="color-swatch-box" style="background:#a855f7;" data-color="#a855f7"></div>
+                        <div class="color-swatch-box" style="background:#f97316;" data-color="#f97316"></div>
+                        <div class="color-swatch-box" style="background:#eab308;" data-color="#eab308"></div>
+                        <div class="color-swatch-box" style="background:#f43f5e;" data-color="#f43f5e"></div>
+                        <div class="color-swatch-box" style="background:#06b6d4;" data-color="#06b6d4"></div>
+                    </div>
+                </div>
+                <div class="control-block">
+                    <label>Custom Color Picker (Primary Accent)</label>
+                    <div style="display:flex; gap:0.75rem; align-items:center;">
+                        <input type="color" id="pickerAccent" value="#38bdf8" style="border:none; width:40px; height:40px; border-radius:6px; cursor:pointer; background:none; padding:0;">
+                        <span id="hexValueDisplay" style="font-family:monospace; font-weight:600; font-size:0.95rem;">#38bdf8</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-typography">
+            <h2><i class="fas fa-font text-highlight"></i> Dynamic Typography Layer</h2>
+            <div class="section-desc">Override application font metrics, scales, line weights, and track parameters.</div>
+            
+            <div class="customizer-control-grid">
+                <div class="control-block">
+                    <label>Active Typography Family Typeface</label>
+                    <select id="configFontFamily" class="dropdown-select-panel">
+                        <option value="'Inter', sans-serif">Inter Clean Sans</option>
+                        <option value="'Poppins', sans-serif">Poppins Geometric</option>
+                        <option value="'Roboto', sans-serif">Roboto Technical</option>
+                        <option value="'Open Sans', sans-serif">Open Sans Universal</option>
+                        <option value="'Montserrat', sans-serif">Montserrat Elegant</option>
+                        <option value="'Space Grotesk', sans-serif">Space Grotesk Sci-Fi</option>
+                    </select>
+                </div>
+                <div class="control-block">
+                    <label>Font Weight Thickness</label>
+                    <select id="configFontWeight" class="dropdown-select-panel">
+                        <option value="300">Light Matrix (300)</option>
+                        <option value="400" selected>Regular Standard (400)</option>
+                        <option value="500">Medium Weight (500)</option>
+                        <option value="600">Semi-Bold Header (600)</option>
+                    </select>
+                </div>
+                <div class="control-block">
+                    <label>Font Size Scale</label>
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <input type="range" id="sliderFontSize" min="13" max="22" value="16" class="slider-range-bar">
+                        <span id="lblFontSize" style="min-width:36px; font-weight:600; font-family:monospace; font-size:0.9rem;">16px</span>
+                    </div>
+                </div>
+                <div class="control-block">
+                    <label>Letter Spacing Scale</label>
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <input type="range" id="sliderLetterSpacing" min="-1" max="4" step="0.5" value="0" class="slider-range-bar">
+                        <span id="lblLetterSpacing" style="min-width:36px; font-weight:600; font-family:monospace; font-size:0.9rem;">0px</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-ui">
+            <h2><i class="fas fa-desktop text-highlight"></i> Component Geometric Layouts</h2>
+            <div class="section-desc">Configure container spacing densities, corners thresholds, and elevation properties.</div>
+            
+            <div class="customizer-control-grid" style="margin-bottom:1.5rem;">
+                <div class="control-block">
+                    <label>Global Interface Space Density</label>
+                    <select id="configUIDensity" class="dropdown-select-panel">
+                        <option value="compact">Compact Matrix (Tight Padding)</option>
+                        <option value="comfortable" selected>Comfortable Standard (Default Spacing)</option>
+                        <option value="spacious">Spacious Mode (Generous Layout)</option>
+                    </select>
+                </div>
+                <div class="control-block">
+                    <label>Global Border Radius Bounds</label>
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <input type="range" id="sliderBorderRadius" min="0" max="24" value="12" class="slider-range-bar">
+                        <span id="lblBorderRadius" style="min-width:36px; font-weight:600; font-family:monospace; font-size:0.9rem;">12px</span>
+                    </div>
+                </div>
+                <div class="control-block">
+                    <label>Glassmorphic Backdrop Blur</label>
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <input type="range" id="sliderGlassStrength" min="0" max="20" value="5" class="slider-range-bar">
+                        <span id="lblGlassStrength" style="min-width:36px; font-weight:600; font-family:monospace; font-size:0.9rem;">5px</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>Sticky Fixed Header Navigation Bar</strong>
+                    <span>Fixes navigation position at the top viewport horizontal during scrolls.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkStickyNavbar" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>Glassmorphism UI Material Transparencies</strong>
+                    <span>Applies transparency layouts behind background grid boundaries.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkGlassNavbar" checked><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-animations">
+            <h2><i class="fas fa-running text-highlight"></i> Global Animation Processing Engine</h2>
+            <div class="section-desc">Toggle layout interpolation states, acceleration triggers, and response intervals.</div>
+            
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>Activate Structural CSS Keyframe Transitions</strong>
+                    <span>Deactivating instantly shifts frame boundaries without transition rendering.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkEnableAnimations" checked><span class="toggle-slider"></span></label>
+            </div>
+            
+            <div class="customizer-control-grid" style="margin-top:1rem;">
+                <div class="control-block">
+                    <label>Global Animation Transition Speed</label>
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <input type="range" id="sliderAnimationSpeed" min="1" max="10" value="3" class="slider-range-bar">
+                        <span id="lblAnimationSpeed" style="min-width:44px; font-weight:600; font-family:monospace; font-size:0.9rem;">0.3s</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-fx">
+            <h2><i class="fas fa-wand-magic-sparkles text-highlight"></i> Ambient Canvas Particle Streams</h2>
+            <div class="section-desc">Inject dynamic context loops into background channels using modern HTML5 hardware accelerators.</div>
+            
+            <div class="control-block">
+                <label>Active Particle Vector Field Stream Loop</label>
+                <select id="configBackgroundParticles" class="dropdown-select-panel">
+                    <option value="none" selected>Auto Engine Adaptation (Default Environment Matching Sync)</option>
+                    <option value="lava">Lava Embers 🔥</option>
+                    <option value="galaxy">Cosmic Starfield 🌌</option>
+                    <option value="matrix">Matrix Code Rain 💻</option>
+                    <option value="snowfall">Glacier Frost Snowfall ❄️</option>
+                    <option value="sakura">Sakura Blossom Drift 🌸</option>
+                    <option value="rain">Heavy Monsoon Storm 🌊</option>
+                    <option value="collaboration">Network Constellation Mesh 🌐</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-modules">
+            <h2><i class="fas fa-th-large text-highlight"></i> Dashboard Interface Block Toggles</h2>
+            <div class="section-desc">Configure layout display criteria metrics for cards, tables, and functional zones.</div>
+            
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>Display Analytical Statistics Cards Grid</strong>
+                    <span>Controls visibility criteria metrics for top student count analytics.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkShowStatsCards" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>Display Database Records Ledger Table</strong>
+                    <span>Hides database ledger collection modules entirely if unchecked.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkShowRecentTable" checked><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-accessibility">
+            <h2><i class="fas fa-universal-access text-highlight"></i> Universal Accessibility Suite</h2>
+            <div class="section-desc">Override application visibility parameters for enhanced text readability.</div>
+            
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>High Contrast Contrast Engine Mode</strong>
+                    <span>Inverts workspace backgrounds into dark layouts with extreme readability.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkHighContrast"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>OpenDyslexic Typeface Baseline Weighting</strong>
+                    <span>Alters typography letter baseline structures globally for reading assistance.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkDyslexicFont"><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-scheduler">
+            <h2><i class="fas fa-clock text-highlight"></i> Chrono Theme Scheduler Engine</h2>
+            <div class="section-desc">Automatically switch between light and dark configurations based on local hour profiles.</div>
+            <div class="toggle-preference-row">
+                <div>
+                    <strong>Enable Automation Time Scheduler</strong>
+                    <span>Automatically applies themes based on system clock hours.</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" id="chkScheduleThemes"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="customizer-control-grid" style="margin-top:1rem;">
+                <div class="control-block">
+                    <label>Day-Hour Active Theme (06:00 - 18:00)</label>
+                    <select id="scheduleDayTheme" class="dropdown-select-panel">
+                        <option value="light">Light Theme</option>
+                        <option value="glacier">Glacier Theme</option>
+                    </select>
+                </div>
+                <div class="control-block">
+                    <label>Night-Hour Active Theme (18:00 - 06:00)</label>
+                    <select id="scheduleNightTheme" class="dropdown-select-panel">
+                        <option value="default">Default Theme</option>
+                        <option value="dark">Dark Theme</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-section-card" id="panel-performance">
+            <h2><i class="fas fa-bolt text-highlight"></i> Device Hardware Rendering Profile</h2>
+            <div class="section-desc">Optimize rendering parameters to maximize performance profiles across lower-end client hardware devices.</div>
+            <div class="control-block">
+                <label>Optimization Mode Profile Configuration</label>
+                <select id="configPerformanceMode" class="dropdown-select-panel">
+                    <option value="high">High Quality Profile (All particle streams and glow elements fully active)</option>
+                    <option value="balanced" selected>Balanced Configuration (Throttles particle counts down slightly)</option>
+                    <option value="eco">Battery Saver Performance (Disengages background canvases entirely)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="management-bar-sticky">
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <button class="btn-action-panel save" id="engineSaveTrigger"><i class="fas fa-save"></i> Save Settings</button>
+                <button class="btn-action-panel reset" id="engineResetTrigger"><i class="fas fa-undo"></i> Reset Settings</button>
+            </div>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <button class="btn-action-panel utility" id="engineExportTrigger"><i class="fas fa-file-export"></i> Export Profile (JSON)</button>
+                <button class="btn-action-panel utility" id="engineImportTrigger"><i class="fas fa-file-import"></i> Import Profile (JSON)</button>
+            </div>
+        </div>
+        <input type="file" id="invisibleFileInputEngine" style="display:none;" accept=".json">
+
+    </div>
+</div>
+
+<script>
+    const themePresetsCollection = [
+        { id: 'default', name: 'Default Theme', fav: false, colors: ['#0b0f19', '#111827', '#151d30', '#38bdf8'], vars: { '--bg-main': '#0b0f19', '--bg-sidebar': '#0f1626', '--bg-card': '#151d30', '--text-primary': '#f8fafc', '--text-secondary': '#94a3b8', '--accent': '#38bdf8', '--accent-glow': 'rgba(56, 189, 248, 0.15)', '--border-color': '#22314d', '--success': '#34d399' }},
+        { id: 'light', name: 'Light Theme', fav: false, colors: ['#f8fafc', '#ffffff', '#e2e8f0', '#0284c7'], vars: { '--bg-main': '#f8fafc', '--bg-sidebar': '#ffffff', '--bg-card': '#ffffff', '--text-primary': '#0f172a', '--text-secondary': '#475569', '--accent': '#0284c7', '--accent-glow': 'rgba(2, 132, 199, 0.1)', '--border-color': '#cbd5e1', '--success': '#16a34a' }},
+        { id: 'dark', name: 'Dark Theme', fav: false, colors: ['#030712', '#111827', '#1f2937', '#f9fafb'], vars: { '--bg-main': '#030712', '--bg-sidebar': '#111827', '--bg-card': '#1f2937', '--text-primary': '#f9fafb', '--text-secondary': '#9ca3af', '--accent': '#ffffff', '--accent-glow': 'rgba(255,255,255,0.05)', '--border-color': '#374151', '--success': '#10b981' }},
+        { id: 'glacier', name: 'Glacier Theme ❄️', fav: true, colors: ['#f0fdfa', '#ccfbf1', '#ffffff', '#0d9488'], vars: { '--bg-main': '#f0fdfa', '--bg-sidebar': '#ccfbf1', '--bg-card': '#ffffff', '--text-primary': '#115e59', '--text-secondary': '#14b8a6', '--accent': '#0d9488', '--accent-glow': 'rgba(13, 148, 136, 0.1)', '--border-color': '#99f6e4', '--success': '#0f766e' }},
+        { id: 'forest', name: 'Forest Theme 🌲', fav: false, colors: ['#022c22', '#064e3b', '#065f46', '#34d399'], vars: { '--bg-main': '#022c22', '--bg-sidebar': '#064e3b', '--bg-card': '#065f46', '--text-primary': '#f0fdf4', '--text-secondary': '#a7f3d0', '--accent': '#34d399', '--accent-glow': 'rgba(52, 211, 153, 0.2)', '--border-color': '#047857', '--success': '#10b981' }},
+        { id: 'ocean', name: 'Ocean Theme 🌊', fav: false, colors: ['#071e22', '#1d2d44', '#3e5c76', '#00b4d8'], vars: { '--bg-main': '#071e22', '--bg-sidebar': '#1d2d44', '--bg-card': '#3e5c76', '--text-primary': '#f0f8ff', '--text-secondary': '#90e0ef', '--accent': '#00b4d8', '--accent-glow': 'rgba(0, 180, 216, 0.2)', '--border-color': '#0077b6', '--success': '#0096c7' }},
+        { id: 'sunset', name: 'Sunset Theme 🌅', fav: false, colors: ['#2b0f04', '#4a1505', '#6e2208', '#f97316'], vars: { '--bg-main': '#2b0f04', '--bg-sidebar': '#4a1505', '--bg-card': '#6e2208', '--text-primary': '#fff7ed', '--text-secondary': '#ffedd5', '--accent': '#f97316', '--accent-glow': 'rgba(249, 115, 22, 0.2)', '--border-color': '#ea580c', '--success': '#f43f5e' }},
+        { id: 'neon', name: 'Neon Theme ✨', fav: true, colors: ['#090014', '#1a0033', '#2d0056', '#d946ef'], vars: { '--bg-main': '#090014', '--bg-sidebar': '#1a0033', '--bg-card': '#2d0056', '--text-primary': '#fae8ff', '--text-secondary': '#f5d0fe', '--accent': '#d946ef', '--accent-glow': 'rgba(217, 70, 239, 0.3)', '--border-color': '#c084fc', '--success': '#a855f7' }},
+        { id: 'royal', name: 'Royal Purple Theme 👑', fav: false, colors: ['#1e1b4b', '#2e1065', '#3b0764', '#c084fc'], vars: { '--bg-main': '#1e1b4b', '--bg-sidebar': '#2e1065', '--bg-card': '#3b0764', '--text-primary': '#faf5ff', '--text-secondary': '#e9d5ff', '--accent': '#c084fc', '--accent-glow': 'rgba(192, 132, 252, 0.2)', '--border-color': '#581c87', '--success': '#7c3aed' }},
+        { id: 'cyber', name: 'Cyber Theme 🤖', fav: false, colors: ['#0c0a09', '#1c1917', '#292524', '#eab308'], vars: { '--bg-main': '#0c0a09', '--bg-sidebar': '#1c1917', '--bg-card': '#292524', '--text-primary': '#fef08a', '--text-secondary': '#fef9c3', '--accent': '#eab308', '--accent-glow': 'rgba(234, 179, 8, 0.2)', '--border-color': '#78350f', '--success': '#ca8a04' }},
+        { id: 'lava', name: 'Fire Lava Theme 🔥', fav: true, colors: ['#120101', '#240202', '#3a0404', '#f94144'], vars: { '--bg-main': '#120101', '--bg-sidebar': '#240202', '--bg-card': '#3a0404', '--text-primary': '#f9fafb', '--text-secondary': '#f94144', '--accent': '#f3722c', '--accent-glow': 'rgba(243, 114, 44, 0.3)', '--border-color': '#f94144', '--success': '#f9844a' }},
+        { id: 'galaxy', name: 'Space Galaxy Theme 🌌', fav: true, colors: ['#02000a', '#05021a', '#0a0633', '#9d4edd'], vars: { '--bg-main': '#02000a', '--bg-sidebar': '#05021a', '--bg-card': '#0a0633', '--text-primary': '#f7f4fa', '--text-secondary': '#d8bbff', '--accent': '#9d4edd', '--accent-glow': 'rgba(157, 78, 221, 0.4)', '--border-color': '#3c096c', '--success': '#5a189a' }},
+        { id: 'matrix', name: 'Matrix Theme 💻', fav: false, colors: ['#000000', '#010801', '#031403', '#00ff00'], vars: { '--bg-main': '#000000', '--bg-sidebar': '#010801', '--bg-card': '#031403', '--text-primary': '#00ff00', '--text-secondary': '#00cc00', '--accent': '#00ff00', '--accent-glow': 'rgba(0, 255, 0, 0.4)', '--border-color': '#005500', '--success': '#00ff00' }},
+        { id: 'gold', name: 'Gold Luxury Theme 🏆', fav: false, colors: ['#0a0a0a', '#141414', '#1f1f1f', '#d4af37'], vars: { '--bg-main': '#0a0a0a', '--bg-sidebar': '#141414', '--bg-card': '#1f1f1f', '--text-primary': '#ffffff', '--text-secondary': '#b5b5b5', '--accent': '#d4af37', '--accent-glow': 'rgba(212, 175, 55, 0.3)', '--border-color': '#aa8811', '--success': '#aa8811' }},
+        { id: 'sakura', name: 'Sakura Theme 🌸', fav: false, colors: ['#fff0f5', '#ffe4e1', '#ffffff', '#ff69b4'], vars: { '--bg-main': '#fff0f5', '--bg-sidebar': '#ffe4e1', '--bg-card': '#ffffff', '--text-primary': '#db7093', '--text-secondary': '#ff1493', '--accent': '#ff69b4', '--accent-glow': 'rgba(255, 105, 180, 0.2)', '--border-color': '#ffb6c1', '--success': '#ff69b4' }},
+        { id: 'winter', name: 'Winter Ice Theme ☃️', fav: false, colors: ['#f0f8ff', '#e6f2ff', '#ffffff', '#4682b4'], vars: { '--bg-main': '#f0f8ff', '--bg-sidebar': '#e6f2ff', '--bg-card': '#ffffff', '--text-primary': '#2f4f4f', '--text-secondary': '#5f9ea0', '--accent': '#4682b4', '--accent-glow': 'rgba(70, 130, 180, 0.2)', '--border-color': '#b0c4de', '--success': '#008b8b' }},
+        { id: 'earth', name: 'Nature Earth Theme 🌿', fav: false, colors: ['#1c130c', '#2e2218', '#423225', '#78593e'], vars: { '--bg-main': '#1c130c', '--bg-sidebar': '#2e2218', '--bg-card': '#423225', '--text-primary': '#fdfbf7', '--text-secondary': '#d9c5b2', '--accent': '#78593e', '--accent-glow': 'rgba(120, 89, 62, 0.15)', '--border-color': '#5c4431', '--success': '#4f6d3b' }},
+        { id: 'rainbow', name: 'Rainbow Theme 🌈', fav: false, colors: ['#0f0f14', '#181824', '#222235', '#ff0055'], vars: { '--bg-main': '#0f0f14', '--bg-sidebar': '#181824', '--bg-card': '#222235', '--text-primary': '#ffffff', '--text-secondary': '#64dfdf', '--accent': '#ff0055', '--accent-glow': 'rgba(255,0,85,0.25)', '--border-color': '#48cae4', '--success': '#72efdd' }},
+        { id: 'retro', name: 'Retro Gaming Theme 🎮', fav: false, colors: ['#050014', '#10002b', '#240046', '#ff007f'], vars: { '--bg-main': '#050014', '--bg-sidebar': '#10002b', '--bg-card': '#240046', '#text-primary': '#39ff14', '--text-secondary': '#00ffff', '--accent': '#ff007f', '--accent-glow': 'rgba(255,0,127,0.3)', '--border-color': '#ff007f', '--success': '#39ff14' }},
+        { id: 'ai',name: 'Future AI Theme 🤖',fav: true,colors: ['#020208', '#070814', '#0d0f26', '#00f0ff'],vars: {'--bg-main': '--bg-sidebar', '#070814':'#0d0f26','--text-primary': '#ffffff','--text-secondary': '#00f0ff','--accent': '#00f0ff','--accent-glow': 'rgba(0,240,255,0.3)','--border-color': '#1d2466','--success': '#00ffaa'
+  }
+},
+        { id: 'spiderman', name: 'Spider-Man Theme 🕷', fav: true, colors: ['#04060e', '#111625', '#1a243f', '#ef4444'], vars: { '--bg-main': '#04060e', '--bg-sidebar': '#111625', '--bg-card': '#1a243f', '--text-primary': '#f87171', '--text-secondary': '#94a3b8', '--accent': '#ef4444', '--accent-glow': 'rgba(239, 68, 68, 0.25)', '--border-color': '#b91c1c', '--success': '#3b82f6' }},
+        { id: 'ironman', name: 'Iron Man Theme 🤖', fav: true, colors: ['#1c0505', '#310a0a', '#4a0d0d', '#fbbf24'], vars: { '--bg-main': '#1c0505', '--bg-sidebar': '#310a0a', '--bg-card': '#4a0d0d', '--text-primary': '#fbbf24', '--text-secondary': '#f97316', '--accent': '#fbbf24', '--accent-glow': 'rgba(251, 191, 36, 0.3)', '--border-color': '#b91c1c', '--success': '#f59e0b' }},
+        { id: 'bmwm', name: 'BMW M Racing Theme 🏎', fav: true, colors: ['#080c14', '#0f172a', '#1e293b', '#38bdf8'], vars: { '--bg-main': '#080c14', '--bg-sidebar': '#0f172a', '--bg-card': '#1e293b', '--text-primary': '#38bdf8', '--text-secondary': '#f43f5e', '--accent': '#2563eb', '--accent-glow': 'rgba(37, 99, 235, 0.3)', '--border-color': '#1e3a8a', '--success': '#10b981' }},
+        { id: 'space', name: 'Deep Space Theme 🚀', fav: true, colors: ['#020205', '#050510', '#0c0c1c', '#a78bfa'], vars: { '--bg-main': '#020205', '--bg-sidebar': '#050510', '--bg-card': '#0c0c1c', '--text-primary': '#e2e8f0', '--text-secondary': '#a78bfa', '--accent': '#6d28d9', '--accent-glow': 'rgba(109, 40, 217, 0.3)', '--border-color': '#1e1b4b', '--success': '#34d399' }},
+        { id: 'diamond', name: 'Luxury Diamond Theme 💎', fav: true, colors: ['#0f172a', '#1e293b', '#334155', '#38bdf8'], vars: { '--bg-main': '#0f172a', '--bg-sidebar': '#1e293b', '--bg-card': '#334155', '--text-primary': '#e2e8f0', '--text-secondary': '#38bdf8', '--accent': '#06b6d4', '--accent-glow': 'rgba(6, 182, 212, 0.25)', '--border-color': '#94a3b8', '--success': '#22c55e' }},
+        { id: 'moon', name: 'Cosmic Moon Theme 🌙', fav: false, colors: ['#090d16', '#111827', '#1f2937', '#f1f5f9'], vars: { '--bg-main': '#090d16', '--bg-sidebar': '#111827', '--bg-card': '#1f2937', '--text-primary': '#f1f5f9', '--text-secondary': '#94a3b8', '--accent': '#94a3b8', '--accent-glow': 'rgba(148, 163, 184, 0.15)', '--border-color': '#475569', '--success': '#10b981' }},
+        { id: 'warrior', name: 'Battle Warrior Theme ⚔', fav: false, colors: ['#140c06', '#24150b', '#362011', '#f7ac6f'], vars: { '--bg-main': '#140c06', '--bg-sidebar': '#24150b', '--bg-card': '#362011', '--text-primary': '#f7ac6f', '--text-secondary': '#d97706', '--accent': '#b45309', '--accent-glow': 'rgba(180, 83, 9, 0.3)', '--border-color': '#78350f', '--success': '#d97706' }},
+        { id: 'collaboration', name: 'Collaboration Theme 🤝', fav: true, colors: ['#0b0f19', '#0f1626', '#151d30', '#60a5fa'], vars: { '--bg-main': '#0b0f19', '--bg-sidebar': '#0f1626', '--bg-card': '#151d30', '--text-primary': '#60a5fa', '--text-secondary': '#34d399', '--accent': '#2563eb', '--accent-glow': 'rgba(37, 99, 235, 0.2)', '--border-color': '#1d4ed8', '--success': '#34d399' }}
+    ];
+
+    let activeThemePointerId = 'default';
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadConfigurationProfileEngine();
+        renderSettingsUIPanels();
+        bindInteractiveFormEventListeners();
+        setupSidebarNavigationSystem();
+    });
+
+    function setupSidebarNavigationSystem() {
+        document.querySelectorAll('.settings-menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.settings-menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-target');
+                const element = document.getElementById(targetId);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    }
+
+    function renderSettingsUIPanels(filteredSet = null) {
+        const container = document.getElementById('themePresetInjectEngine');
+        container.innerHTML = '';
+        const currentList = filteredSet || themePresetsCollection;
+        
+        currentList.forEach(theme => {
+            const node = document.createElement('div');
+            node.className = `preset-theme-node ${theme.id === activeThemePointerId ? 'active' : ''} ${theme.fav ? 'fav' : ''}`;
+            node.dataset.id = theme.id;
+            
+            let swatchHTML = `<div class="palette-swatch-row">`;
+            theme.colors.forEach(c => {
+                swatchHTML += `<span class="swatch-fill" style="background-color: ${c}"></span>`;
+            });
+            swatchHTML += `</div>`;
+            
+            node.innerHTML = `
+                <strong style="font-size:0.92rem; color:var(--text-primary);">${theme.name}</strong>
+                ${swatchHTML}
+            `;
+            
+            node.addEventListener('click', function() {
+                document.querySelectorAll('.preset-theme-node').forEach(n => n.classList.remove('active'));
+                node.classList.add('active');
+                activeThemePointerId = theme.id;
+                
+                const defaultAccent = theme.vars['--accent'];
+                document.getElementById('pickerAccent').value = defaultAccent;
+                document.getElementById('hexValueDisplay').innerText = defaultAccent;
+                
+                executeLivePreviewState(theme.id);
+                dispatchRealTimeSave();
+            });
+            container.appendChild(node);
+        });
+    }
+
+    function executeLivePreviewState(themeId) {
+        const target = themePresetsCollection.find(t => t.id === themeId) || themePresetsCollection[0];
+        const root = document.documentElement;
+        
+        const isHighContrast = document.getElementById('chkHighContrast')?.checked;
+        if (!isHighContrast) {
+            Object.keys(target.vars).forEach(key => {
+                root.style.setProperty(key, target.vars[key]);
+            });
+        }
+        
+        const currentFXSelection = document.getElementById('configBackgroundParticles').value;
+        const assignedFX = currentFXSelection === 'none' ? themeId : currentFXSelection;
+        const performanceMode = document.getElementById('configPerformanceMode').value;
+        
+        if (window.triggerGlobalFXEngine) {
+            window.triggerGlobalFXEngine(performanceMode === 'eco' ? 'none' : assignedFX, performanceMode);
+        }
+    }
+
+    function bindInteractiveFormEventListeners() {
+        const bindSliderValueSync = (sliderId, labelId, suffix = 'px') => {
+            const s = document.getElementById(sliderId);
+            const l = document.getElementById(labelId);
+            if (s && l) {
+                s.addEventListener('input', () => { 
+                    l.innerText = s.value + suffix; 
+                    applyControlToDOM(sliderId, s.value + suffix);
+                });
+            }
+        };
+        
+        bindSliderValueSync('sliderFontSize', 'lblFontSize');
+        bindSliderValueSync('sliderLetterSpacing', 'lblLetterSpacing');
+        bindSliderValueSync('sliderBorderRadius', 'lblBorderRadius');
+        bindSliderValueSync('sliderGlassStrength', 'lblGlassStrength');
+        
+        const speedSlider = document.getElementById('sliderAnimationSpeed');
+        const speedLabel = document.getElementById('lblAnimationSpeed');
+        if (speedSlider && speedLabel) {
+            speedSlider.addEventListener('input', () => {
+                const calculatedTime = (speedSlider.value / 10) + 's';
+                speedLabel.innerText = calculatedTime;
+                applyControlToDOM('sliderAnimationSpeed', calculatedTime);
+            });
+        }
+
+        document.querySelectorAll('.color-swatch-box').forEach(box => {
+            box.addEventListener('click', function() {
+                document.querySelectorAll('.color-swatch-box').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                const targetColor = this.getAttribute('data-color');
+                document.getElementById('pickerAccent').value = targetColor;
+                document.getElementById('hexValueDisplay').innerText = targetColor;
+                applyControlToDOM('pickerAccent', targetColor);
+            });
+        });
+
+        const realTimeTargets = [
+            { id: 'pickerAccent', event: 'input' },
+            { id: 'configFontFamily', event: 'change' },
+            { id: 'configFontWeight', event: 'change' },
+            { id: 'configUIDensity', event: 'change' },
+            { id: 'chkStickyNavbar', event: 'change' },
+            { id: 'chkGlassNavbar', event: 'change' },
+            { id: 'chkEnableAnimations', event: 'change' },
+            { id: 'configBackgroundParticles', event: 'change' },
+            { id: 'chkShowStatsCards', event: 'change' },
+            { id: 'chkShowRecentTable', event: 'change' },
+            { id: 'chkHighContrast', event: 'change' },
+            { id: 'chkDyslexicFont', event: 'change' },
+            { id: 'chkScheduleThemes', event: 'change' },
+            { id: 'scheduleDayTheme', event: 'change' },
+            { id: 'scheduleNightTheme', event: 'change' },
+            { id: 'configPerformanceMode', event: 'change' }
+        ];
+
+        realTimeTargets.forEach(target => {
+            const node = document.getElementById(target.id);
+            if (node) {
+                node.addEventListener(target.event, function() {
+                    if (target.id === 'pickerAccent') {
+                        document.getElementById('hexValueDisplay').innerText = this.value;
+                    }
+                    applyControlToDOM(target.id, node.type === 'checkbox' ? node.checked : this.value);
+                });
+            }
+        });
+
+        document.getElementById('engineSaveTrigger').addEventListener('click', () => {
+            dispatchRealTimeSave();
+            alert('Settings snapshot synchronized successfully to your local hardware profile backup.');
+        });
+        document.getElementById('engineResetTrigger').addEventListener('click', clearConfigurationProfilesAndRestore);
+        document.getElementById('engineExportTrigger').addEventListener('click', exportConfigurationProfileFile);
+        document.getElementById('engineImportTrigger').addEventListener('click', () => document.getElementById('invisibleFileInputEngine').click());
+        document.getElementById('invisibleFileInputEngine').addEventListener('change', importConfigurationProfileFile);
+        
+        document.getElementById('btnFilterFav').addEventListener('click', () => {
+            const favs = themePresetsCollection.filter(t => t.id === 'space' || t.id === 'bmwm' || t.id === 'spiderman' || t.id === 'collaboration' || t.id === 'ironman' || t.fav);
+            renderSettingsUIPanels(favs);
+        });
+        document.getElementById('btnFilterAll').addEventListener('click', () => {
+            renderSettingsUIPanels();
+        });
+    }
+
+    function applyControlToDOM(controlId, value) {
+        const root = document.documentElement;
+        
+        switch (controlId) {
+            case 'pickerAccent':
+                root.style.setProperty('--accent', value);
+                break;
+            case 'configFontFamily':
+            case 'chkDyslexicFont':
+                const isDyslexic = document.getElementById('chkDyslexicFont').checked;
+                const chosenFont = document.getElementById('configFontFamily').value;
+                root.style.setProperty('--font-family', isDyslexic ? 'OpenDyslexic, sans-serif' : chosenFont);
+                break;
+            case 'configFontWeight':
+                root.style.setProperty('--text-weight-modifier', value);
+                break;
+            case 'sliderFontSize':
+                root.style.setProperty('--font-size-base', value);
+                break;
+            case 'sliderLetterSpacing':
+                root.style.setProperty('--letter-spacing-base', value);
+                break;
+            case 'sliderBorderRadius':
+                root.style.setProperty('--border-radius', value);
+                root.style.setProperty('--card-radius', value);
+                break;
+            case 'sliderGlassStrength':
+                root.style.setProperty('--glass-blur', value);
+                break;
+            case 'chkEnableAnimations':
+            case 'sliderAnimationSpeed':
+                const animationsOn = document.getElementById('chkEnableAnimations').checked;
+                const speedVal = (document.getElementById('sliderAnimationSpeed').value / 10) + 's';
+                root.style.setProperty('--trans-speed', animationsOn ? speedVal : '0s');
+                break;
+            case 'chkStickyNavbar':
+            case 'chkGlassNavbar':
+                const navbar = document.querySelector('.navbar');
+                const sticky = document.getElementById('chkStickyNavbar').checked;
+                const glass = document.getElementById('chkGlassNavbar').checked;
+                if (navbar) {
+                    navbar.style.position = sticky ? 'fixed' : 'absolute';
+                    navbar.style.backgroundColor = glass ? 'rgba(var(--bg-card), 0.75)' : 'var(--bg-sidebar)';
+                    navbar.style.backdropFilter = glass ? 'blur(var(--glass-blur))' : 'none';
+                }
+                break;
+            case 'configUIDensity':
+                document.querySelectorAll('.stat-card, td, th, .settings-section-card').forEach(el => {
+                    el.style.padding = value === 'compact' ? '0.6rem' : (value === 'spacious' ? '2.2rem' : '');
+                });
+                break;
+            case 'chkShowStatsCards':
+                const stats = document.querySelector('.stats-grid');
+                if (stats) stats.style.display = value ? 'grid' : 'none';
+                break;
+            case 'chkShowRecentTable':
+                const table = document.querySelector('.table-container');
+                if (table) table.style.display = value ? 'block' : 'none';
+                break;
+            case 'configBackgroundParticles':
+            case 'configPerformanceMode':
+            case 'chkScheduleThemes':
+            case 'scheduleDayTheme':
+            case 'scheduleNightTheme':
+                executeLivePreviewState(activeThemePointerId);
+                break;
+            case 'chkHighContrast':
+                if (value) {
+                    root.style.setProperty('--bg-main', '#000000');
+                    root.style.setProperty('--bg-sidebar', '#000000');
+                    root.style.setProperty('--bg-card', '0, 0, 0');
+                    root.style.setProperty('--text-primary', '#ffffff');
+                    root.style.setProperty('--text-secondary', '#e2e8f0');
+                    root.style.setProperty('--border-color', '#ffffff');
+                    root.style.setProperty('--accent', '#ffffff');
+                } else {
+                    executeLivePreviewState(activeThemePointerId);
+                    root.style.setProperty('--accent', document.getElementById('pickerAccent').value);
+                }
+                break;
+        }
+
+        dispatchRealTimeSave();
+    }
+
+    function dispatchRealTimeSave() {
+        const payload = {
+            themeId: activeThemePointerId,
+            accent: document.getElementById('pickerAccent').value,
+            fontFamily: document.getElementById('configFontFamily').value,
+            fontWeight: document.getElementById('configFontWeight').value,
+            fontSize: document.getElementById('sliderFontSize').value + 'px',
+            letterSpacing: document.getElementById('sliderLetterSpacing').value + 'px',
+            uiDensity: document.getElementById('configUIDensity').value,
+            borderRadius: document.getElementById('sliderBorderRadius').value + 'px',
+            glassStrength: document.getElementById('sliderGlassStrength').value + 'px',
+            stickyNavbar: document.getElementById('chkStickyNavbar').checked,
+            glassNavbar: document.getElementById('chkGlassNavbar').checked,
+            enableAnimations: document.getElementById('chkEnableAnimations').checked,
+            animationSpeed: (document.getElementById('sliderAnimationSpeed').value / 10) + 's',
+            particles: document.getElementById('configBackgroundParticles').value,
+            showStats: document.getElementById('chkShowStatsCards').checked,
+            showRecent: document.getElementById('chkShowRecentTable').checked,
+            highContrast: document.getElementById('chkHighContrast').checked,
+            dyslexic: document.getElementById('chkDyslexicFont').checked,
+            schedule: document.getElementById('chkScheduleThemes').checked,
+            dayTheme: document.getElementById('scheduleDayTheme').value,
+            nightTheme: document.getElementById('scheduleNightTheme').value,
+            performance: document.getElementById('configPerformanceMode').value
+        };
+
+        localStorage.setItem('frontend_master_tokens', JSON.stringify(payload));
+    }
+
+    function loadConfigurationProfileEngine() {
+        const cached = localStorage.getItem('frontend_master_tokens');
+        if (!cached) {
+            executeLivePreviewState('default');
+            return;
+        }
+
+        const data = JSON.parse(cached);
+        activeThemePointerId = data.themeId || 'default';
+        
+        document.getElementById('pickerAccent').value = data.accent || '#38bdf8';
+        document.getElementById('hexValueDisplay').innerText = data.accent || '#38bdf8';
+        document.getElementById('configFontFamily').value = data.fontFamily || "'Inter', sans-serif";
+        document.getElementById('configFontWeight').value = data.fontWeight || '400';
+        document.getElementById('sliderFontSize').value = parseInt(data.fontSize) || 16;
+        document.getElementById('lblFontSize').innerText = data.fontSize || '16px';
+        document.getElementById('sliderLetterSpacing').value = parseFloat(data.letterSpacing) || 0;
+        document.getElementById('lblLetterSpacing').innerText = data.letterSpacing || '0px';
+        document.getElementById('configUIDensity').value = data.uiDensity || 'comfortable';
+        document.getElementById('sliderBorderRadius').value = parseInt(data.borderRadius) || 12;
+        document.getElementById('lblBorderRadius').innerText = data.borderRadius || '12px';
+        document.getElementById('sliderGlassStrength').value = parseInt(data.glassStrength) || 5;
+        document.getElementById('lblGlassStrength').innerText = data.glassStrength || '5px';
+        document.getElementById('chkStickyNavbar').checked = data.stickyNavbar !== false;
+        document.getElementById('chkGlassNavbar').checked = data.glassNavbar !== false;
+        document.getElementById('chkEnableAnimations').checked = data.enableAnimations !== false;
+        document.getElementById('sliderAnimationSpeed').value = parseFloat(data.animationSpeed) * 10 || 3;
+        document.getElementById('lblAnimationSpeed').innerText = data.animationSpeed || '0.3s';
+        document.getElementById('configBackgroundParticles').value = data.particles || 'none';
+        document.getElementById('chkShowStatsCards').checked = data.showStats !== false;
+        document.getElementById('chkShowRecentTable').checked = data.showRecent !== false;
+        document.getElementById('chkHighContrast').checked = !!data.highContrast;
+        document.getElementById('chkDyslexicFont').checked = !!data.dyslexic;
+        document.getElementById('chkScheduleThemes').checked = !!data.schedule;
+        document.getElementById('scheduleDayTheme').value = data.dayTheme || 'light';
+        document.getElementById('scheduleNightTheme').value = data.nightTheme || 'default';
+        document.getElementById('configPerformanceMode').value = data.performance || 'balanced';
+
+        executeLivePreviewState(activeThemePointerId);
+    }
+
+    function clearConfigurationProfilesAndRestore() {
+        if (confirm('Restore layout profile overrides to default system layers?')) {
+            localStorage.removeItem('frontend_master_tokens');
+            location.reload();
+        }
+    }
+
+    function exportConfigurationProfileFile() {
+        const cached = localStorage.getItem('frontend_master_tokens') || "{}";
+        const blob = new Blob([cached], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'dashboard_matrix_profile.json';
+        anchor.click();
+    }
+
+    function importConfigurationProfileFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            try {
+                const parsed = JSON.parse(evt.target.result);
+                localStorage.setItem('frontend_master_tokens', JSON.stringify(parsed));
+                loadConfigurationProfileEngine();
+                renderSettingsUIPanels();
+                
+                applyControlToDOM('pickerAccent', parsed.accent);
+                applyControlToDOM('chkDyslexicFont', parsed.dyslexic);
+                applyControlToDOM('sliderFontSize', parsed.fontSize);
+                applyControlToDOM('sliderLetterSpacing', parsed.letterSpacing);
+                applyControlToDOM('sliderBorderRadius', parsed.borderRadius);
+                applyControlToDOM('sliderGlassStrength', parsed.glassStrength);
+                applyControlToDOM('chkStickyNavbar', parsed.stickyNavbar);
+                applyControlToDOM('configUIDensity', parsed.uiDensity);
+                applyControlToDOM('chkShowStatsCards', parsed.showStats);
+                applyControlToDOM('chkShowRecentTable', parsed.showRecent);
+                applyControlToDOM('chkHighContrast', parsed.highContrast);
+                
+                alert('Layout preferences parsed successfully!');
+            } catch (err) {
+                alert('Profile configurations validation check failure.');
+            }
+        };
+        reader.readAsText(file);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Institutional & Campus Events</h1>
+    <p>Discover tech hackathons, annual meets, cultural fests, and workshops managed entirely by our database matrix.</p>
+</div>
+
+<div class="table-header" style="margin-top: 2rem; background-color: var(--bg-sidebar); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); gap: 1rem; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
+    
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; width: auto;">
+        <button class="btn-add filter-btn active" onclick="filterEvents('all')" style="background-color: var(--bg-sidebar); color: var(--text-primary); border: 1px solid var(--border-color); font-size: 0.85rem; padding: 0.5rem 1rem;">All Events</button>
+        <button class="btn-add filter-btn" onclick="filterEvents('technical')" style="background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); font-size: 0.85rem; padding: 0.5rem 1rem;"><i class="fas fa-laptop-code" style="color: var(--accent);"></i> Tech</button>
+        <button class="btn-add filter-btn" onclick="filterEvents('sports')" style="background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); font-size: 0.85rem; padding: 0.5rem 1rem;"><i class="fas fa-running" style="color: var(--success);"></i> Sports</button>
+        <button class="btn-add filter-btn" onclick="filterEvents('cultural')" style="background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); font-size: 0.85rem; padding: 0.5rem 1rem;"><i class="fas fa-music" style="color: #a855f7;"></i> Cultural</button>
+        <button class="btn-add filter-btn" onclick="filterEvents('academic')" style="background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); font-size: 0.85rem; padding: 0.5rem 1rem;"><i class="fas fa-book" style="color: #f59e0b;"></i> Academic</button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 240px; flex-grow: 1; max-width: 400px;">
+        <label for="eventSorter" style="font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap;"><i class="fas fa-sort-amount-down"></i> Sort By:</label>
+        <div class="input-wrapper" style="width: 100%;">
+            <select id="eventSorter" class="select-role" style="padding: 0.5rem 2rem 0.5rem 1rem; font-size: 0.85rem; height: auto; background-position: calc(100% - 8px) center;" onchange="sortEvents()">
+                <option value="date-asc" selected>Date: Ascending</option>
+                <option value="date-desc">Date: Descending</option>
+                <option value="duration-asc">Duration: Ascending</option>
+                <option value="duration-desc">Duration: Descending</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="stats-grid" id="eventsGrid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 1.5rem;">
+    {% if events == None or events|length == 0 %}
+    <div class="table-container" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+        <i class="fas fa-calendar-times" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+        <h3 style="color: var(--text-primary);">No Scheduled Events</h3>
+        <p style="color: var(--text-secondary);">There are currently no active platform celebrations or workshops recorded in the database engine core.</p>
+    </div>
+    {% else %}
+    {% for event in events %}
+        {% set user_joined = false %}
+        {% if participations %}
+            {% for p in participations %}
+                {% if p.particiated_event == event.title %}
+                    {% set user_joined = true %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        {% if not user_joined %}
+        <div class="stat-card event-card" 
+             data-category="{{ event.category|lower if event.category else 'academic' }}" 
+             data-start="{{ event.start_date.strftime('%Y-%m-%dT%H:%M') }}"
+             data-end="{{ event.end_date.strftime('%Y-%m-%dT%H:%M') }}"
+             style="flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; height: 100%; border-radius: 12px; position: relative; background-color: var(--bg-card);">
+            
+            <div style="width: 100%; height: 150px; position: relative; background: linear-gradient(135deg, var(--bg-sidebar) 0%, #111827 100%); display: flex; justify-content: center; align-items: center; border-bottom: 1px solid var(--border-color);">
+                
+                {% if event.category|lower == 'technical' %}
+                    <i class="fas fa-laptop-code" style="font-size: 3.5rem; color: var(--accent); opacity: 0.4;"></i>
+                {% elif event.category|lower == 'sports' %}
+                    <i class="fas fa-running" style="font-size: 3.5rem; color: var(--success); opacity: 0.4;"></i>
+                {% elif event.category|lower == 'cultural' %}
+                    <i class="fas fa-music" style="font-size: 3.5rem; color: #a855f7; opacity: 0.4;"></i>
+                {% else %}
+                    <i class="fas fa-university" style="font-size: 3.5rem; color: #f59e0b; opacity: 0.4;"></i>
+                {% endif %}
+
+                {% if session.get('role') == 'admin' %}
+                <div style="position: absolute; top: 0.75rem; left: 0.75rem; display: flex; gap: 0.4rem; background: rgba(15, 22, 38, 0.85); backdrop-filter: blur(4px); padding: 0.35rem; border-radius: 6px; border: 1px solid var(--border-color); z-index: 10;">
+                    <button class="action-btn edit-btn open-event-update-btn" 
+                            title="Modify Event Record"
+                            data-id="{{ event.id }}"
+                            data-title="{{ event.title }}"
+                            data-category="{{ event.category|lower if event.category else 'academic' }}"
+                            data-start="{{ event.start_date.strftime('%Y-%m-%dT%H:%M') }}"
+                            data-end="{{ event.end_date.strftime('%Y-%m-%dT%H:%M') }}"
+                            data-description="{{ event.description }}"
+                            style="margin: 0; padding: 0.25rem; font-size: 0.9rem;">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form action="/delete_event/{{ event.id }}" method="POST" style="display: inline;"
+                          onsubmit="return confirm('Are you completely sure you want to delete the event [{{ event.title }}]?');">
+                        <button type="submit" class="action-btn delete-btn" title="Purge Event Record" style="margin: 0; padding: 0.25rem; font-size: 0.9rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+
+                <span class="status-badge" style="position: absolute; top: 0.75rem; right: 0.75rem; background-color: rgba(15, 22, 38, 0.85); backdrop-filter: blur(4px); color: var(--accent); border: 1px solid var(--border-color); font-size: 0.7rem;">
+                    {{ event.category|upper if event.category else 'CAMPUS' }}
+                </span>
+            </div>
+
+            <div style="padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; background-color: var(--bg-card); box-sizing: border-box;">
+                <div>
+                    <h3 style="font-size: 1.15rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem; line-height: 1.3;">{{ event.title }}</h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; font-size: 0.82rem; color: var(--text-secondary);">
+                        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><i class="far fa-calendar-alt" style="width: 18px; color: var(--accent);"></i> Start: {{ event.start_date.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><i class="fas fa-calendar-check" style="width: 18px; color: var(--success);"></i> End: {{ event.end_date.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><i class="fas fa-hourglass-half" style="width: 18px; color: #a855f7;"></i> Duration: <strong style="color: var(--text-primary);">{{ event.duration }}</strong></span>
+                    </div>
+
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; margin-bottom: 1.25rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                        {{ event.description }}
+                    </p>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 0.85rem; margin-top: auto; display: flex; justify-content: center; align-items: center; min-height: 40px;">
+                    <form action="/participate_event/{{ event.id }}" method="POST" style="width: 100%; margin: 0;">
+                        <button type="submit" class="btn-submit" style="background-color: var(--accent); color: #000; font-size: 0.85rem; padding: 0.55rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem; font-weight: 600; margin: 0; width: 100%;">
+                            <i class="fas fa-star"></i> Participate Now
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+    {% endif %}
+</div>
+
+<div class="table-container" style="margin-top: 3.5rem;">
+    <div class="table-header">
+        <h2><i class="fas fa-user-check text-highlight" style="margin-right: 0.5rem;"></i> Registered Events</h2>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Registration ID</th>
+                    <th>Event Title Name</th>
+                    <th>Your Subscribed Course</th>
+                    <th>Registration Date</th>
+                    <th>Status Clearance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if participations == None or participations|length == 0 %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+                        <i class="fas fa-calendar-minus" style="font-size: 2.2rem; display: block; margin-bottom: 0.75rem; color: var(--border-color);"></i>
+                        You have not registered or participated in any campus events yet.
+                    </td>
+                </tr>
+                {% else %}
+                    {% for p in participations %}
+                    <tr>
+                        <td>#REG-{{ p.id }}</td>
+                        <td><strong style="color: var(--text-primary);">{{ p.particiated_event }}</strong></td>
+                        <td><span style="color: var(--accent); text-transform: uppercase; font-weight: 600;">{{ p.course if p.course else 'General' }}</span></td>
+                        <td>{{ p.participate_date.strftime('%Y-%m-%d %H:%M') if p.participate_date else 'Recent' }}</td>
+                        <td><span class="status-badge active-status" style="background-color: rgba(16, 185, 129, 0.1); color: var(--success); font-weight: 600;">CONFIRMED</span></td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="updateEventModal" class="form-modal-overlay">
+    <div class="form-modal-card">
+        <div class="form-modal-header">
+            <h3><i class="fas fa-calendar-alt text-highlight"></i> Modify Scheduled Event</h3>
+            <button id="closeEventModalBtn" class="form-modal-close-btn">&times;</button>
+        </div>
+
+        <form class="auth-form" id="updateEventForm" action="/edit_event/" method="POST">
+            <div class="form-group">
+                <label for="update_event_title">Event Title / Celebration Name</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-check"></i>
+                    <input type="text" name="title" id="update_event_title" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_event_category">Classification Category</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-tags"></i>
+                    <select name="category" id="update_event_category" class="select-role" required>
+                        <option value="technical">Technical Development</option>
+                        <option value="sports">Athletics & Sports</option>
+                        <option value="cultural">Creative Arts & Music</option>
+                        <option value="academic">Academic Class Lectures</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_event_start">Event Start Date & Time</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-day" style="z-index: 5;"></i>
+                    <input type="datetime-local" name="start_date" id="update_event_start" required style="cursor: pointer; padding-right: 1rem;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_event_end">Event End Date & Time</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-calendar-check" style="z-index: 5;"></i>
+                    <input type="datetime-local" name="end_date" id="update_event_end" required style="cursor: pointer; padding-right: 1rem;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="update_event_desc">Event Informational Briefing</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-info-circle" style="top: 1rem; transform: none;"></i>
+                    <textarea name="description" id="update_event_desc" rows="4" required
+                              style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); outline: none; transition: all 0.3s ease; resize: vertical; min-height: 80px; font-family: inherit;"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 0.5rem;">Commit Event Update</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let currentFilter = 'all';
+
+    function filterEvents(category) {
+        currentFilter = category;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.style.backgroundColor = 'var(--bg-card)';
+            btn.style.color = 'var(--text-secondary)';
+        });
+        event.currentTarget.style.backgroundColor = 'var(--bg-sidebar)';
+        event.currentTarget.style.color = 'var(--text-primary)';
+        applyFilterAndSort();
+    }
+
+    function sortEvents() {
+        applyFilterAndSort();
+    }
+
+    function applyFilterAndSort() {
+        const grid = document.getElementById('eventsGrid');
+        const cards = Array.from(document.querySelectorAll('.event-card'));
+        const sortCriteria = document.getElementById('eventSorter').value;
+
+        cards.sort((a, b) => {
+            const startA = new Date(a.getAttribute('data-start')).getTime();
+            const startB = new Date(b.getAttribute('data-start')).getTime();
+            const durationA = new Date(a.getAttribute('data-end')).getTime() - startA;
+            const durationB = new Date(b.getAttribute('data-end')).getTime() - startB;
+
+            switch (sortCriteria) {
+                case 'date-asc': return startA - startB;
+                case 'date-desc': return startB - startA;
+                case 'duration-asc': return durationA - durationB;
+                case 'duration-desc': return durationB - durationA;
+                default: return 0;
+            }
+        });
+
+        grid.innerHTML = '';
+        cards.forEach(card => {
+            const cat = card.getAttribute('data-category');
+            card.style.display = (currentFilter === 'all' || cat === currentFilter) ? 'flex' : 'none';
+            grid.appendChild(card);
+        });
+    }
+
+    const eventModal = document.getElementById('updateEventModal');
+    const closeEventBtn = document.getElementById('closeEventModalBtn');
+    const eventForm = document.getElementById('updateEventForm');
+    
+    const updateTitle = document.getElementById('update_event_title');
+    const updateCategory = document.getElementById('update_event_category');
+    const updateStart = document.getElementById('update_event_start');
+    const updateEnd = document.getElementById('update_event_end');
+    const updateDesc = document.getElementById('update_event_desc');
+
+    document.querySelectorAll('.open-event-update-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            updateTitle.value = this.getAttribute('data-title');
+            updateCategory.value = this.getAttribute('data-category');
+            updateStart.value = this.getAttribute('data-start');
+            updateEnd.value = this.getAttribute('data-end');
+            updateDesc.value = this.getAttribute('data-description');
+
+            eventForm.action = '/edit_event/' + this.getAttribute('data-id');
+            eventModal.classList.add('modal-visible');
+        });
+    });
+
+    if (closeEventBtn) {
+        closeEventBtn.addEventListener('click', () => eventModal.classList.remove('modal-visible'));
+    }
+    window.addEventListener('click', (e) => {
+        if (e.target === eventModal) eventModal.classList.remove('modal-visible');
+    });
+</script>
+{% endblock %}

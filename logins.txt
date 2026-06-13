@@ -1,0 +1,19 @@
+STUDENTS:
+nakulhemant2211@gmail.com
+nakul@123
+dev panchal
+dev@gmail.com
+dev@123
+om patel
+om@gmail.com
+om@123
+laksh panchal
+laksh@gmail.com
+laksh@123
+TEACHERS:
+teacher panchal
+teacher@gmail.com
+teacher@123
+ADMIN:
+admin@gmail.com
+admin@123
